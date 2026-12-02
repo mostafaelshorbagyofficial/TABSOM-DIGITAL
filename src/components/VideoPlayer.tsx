@@ -100,6 +100,10 @@ function VideoPlayerInner({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       className="fixed inset-0 z-50 bg-[#0D1A25]/88 backdrop-blur-md flex items-center justify-center p-2 sm:p-5 overflow-y-auto"
+      style={{
+        paddingTop: 'max(0.5rem, env(safe-area-inset-top, 0px))',
+        paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom, 0px))',
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -113,18 +117,18 @@ function VideoPlayerInner({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.97 }}
         transition={{ duration: 0.22 }}
-        className="w-full max-w-5xl bg-[#132533] text-white rounded-2xl sm:rounded-3xl border border-white/15 shadow-2xl overflow-hidden flex flex-col max-h-[94vh]"
+        className="w-full max-w-5xl bg-[#132533] text-white rounded-2xl sm:rounded-3xl border border-white/15 shadow-2xl overflow-hidden flex flex-col max-h-[96dvh]"
       >
         {/* Top Player Header */}
-        <div className="px-4 sm:px-6 py-3.5 bg-[#0F1E2B] border-b border-white/10 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="px-3 sm:px-6 py-2.5 sm:py-3.5 bg-[#0F1E2B] border-b border-white/10 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition-colors cursor-pointer shrink-0"
             >
-              <ArrowRight className="w-3.5 h-3.5" />
-              <span>العودة للعرض</span>
+              <ArrowRight className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+              <span className="hidden min-[380px]:inline">العودة للعرض</span>
             </button>
 
             <div className="min-w-0">
@@ -132,12 +136,12 @@ function VideoPlayerInner({
                 {item.rank !== null && (
                   <span
                     dir="ltr"
-                    className="font-mono-num text-[11px] font-extrabold px-2 py-0.5 rounded bg-[#FFCC2A] text-[#152430]"
+                    className="font-mono-num text-[11px] font-extrabold px-2 py-0.5 rounded bg-[#FFCC2A] text-[#152430] shrink-0"
                   >
                     #{item.rank}
                   </span>
                 )}
-                <h2 className="text-sm sm:text-base font-extrabold truncate">{item.title}</h2>
+                <h2 className="text-xs sm:text-base font-extrabold truncate">{item.title}</h2>
               </div>
               {item.subtitle && (
                 <p className="text-[11px] text-white/60 truncate mt-0.5">{item.subtitle}</p>
@@ -145,12 +149,12 @@ function VideoPlayerInner({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             {hasPrev && onPrev && (
               <button
                 type="button"
                 onClick={onPrev}
-                className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                className="min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
                 title="الفيديو السابق"
                 aria-label="الفيديو السابق"
               >
@@ -161,7 +165,7 @@ function VideoPlayerInner({
               <button
                 type="button"
                 onClick={onNext}
-                className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                className="min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
                 title="الفيديو التالي"
                 aria-label="الفيديو التالي"
               >
@@ -172,7 +176,7 @@ function VideoPlayerInner({
             <button
               type="button"
               onClick={togglePlayerFullscreen}
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              className="hidden sm:flex min-w-[38px] min-h-[38px] items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
               title={isPlayerFullscreen ? 'تصغير المشغل' : 'تكبير المشغل'}
               aria-label="ملء الشاشة"
             >
@@ -186,7 +190,7 @@ function VideoPlayerInner({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-lg bg-white/10 hover:bg-[#F58633] text-white transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center rounded-xl bg-white/10 hover:bg-[#F58633] text-white transition-colors cursor-pointer"
               title="إغلاق المشغل (Esc)"
               aria-label="إغلاق"
             >
@@ -196,8 +200,8 @@ function VideoPlayerInner({
         </div>
 
         {/* Main Stage */}
-        <div className="overflow-y-auto flex-1">
-          <div className="relative w-full bg-[#09131C] flex items-center justify-center min-h-[300px] sm:min-h-[420px]">
+        <div className="overflow-y-auto flex-1 overscroll-contain" style={{ WebkitOverflowScrolling: 'touch' }}>
+          <div className="relative w-full bg-[#09131C] flex items-center justify-center min-h-[220px] sm:min-h-[380px]">
             {item.thumbnail && (
               <img
                 src={item.thumbnail}

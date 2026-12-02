@@ -107,7 +107,7 @@ export function VideoCard({ video, onPlay, compact = false }: VideoCardProps) {
           <button
             type="button"
             onClick={() => onPlay(video)}
-            className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#4580A8] hover:text-[#244F6E] cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] text-xs font-extrabold text-[#4580A8] hover:text-[#244F6E] cursor-pointer"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
             <span>{video.embeddable ? 'مشاهدة داخل المنصة' : 'عرض التفاصيل'}</span>
@@ -117,7 +117,7 @@ export function VideoCard({ video, onPlay, compact = false }: VideoCardProps) {
             href={video.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#486073] hover:text-[#152430]"
+            className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] px-1.5 text-[11px] font-semibold text-[#486073] hover:text-[#152430]"
             title="فتح الرابط الأصلي على فيسبوك"
           >
             <span>المصدر</span>

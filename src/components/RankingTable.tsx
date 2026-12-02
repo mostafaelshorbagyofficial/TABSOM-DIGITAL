@@ -262,133 +262,221 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
           ))}
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-[#4580A8]/15 shadow-[0_6px_24px_rgba(21,36,48,0.04)] overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-right border-collapse">
-              <thead>
-                <tr className="bg-[#244F6E] text-white text-xs font-bold">
-                  <th className="py-3.5 px-4 w-16">الترتيب</th>
-                  <th className="py-3.5 px-4 w-28">المعاينة</th>
-                  <th className="py-3.5 px-4">اسم الحلقة (الأصلي)</th>
-                  <th className="py-3.5 px-4 w-32">المشاهدات</th>
-                  <th className="py-3.5 px-4 w-28">النوع</th>
-                  <th className="py-3.5 px-4 w-44 text-center">التشغيل والرابط</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#4580A8]/10 text-sm">
-                {visibleRows.map((v) => (
-                  <tr
-                    key={v.id}
-                    className="hover:bg-[#EBF2F7]/50 transition-colors group"
+        <>
+          {/* Mobile-First Ranking List (<768px): Zero horizontal table scrolling on iPhone */}
+          <div className="md:hidden space-y-3">
+            {visibleRows.map((v) => (
+              <article
+                key={v.id}
+                className="bg-white rounded-2xl border border-[#4580A8]/15 p-3 shadow-sm flex items-center gap-3"
+              >
+                <button
+                  type="button"
+                  onClick={() => onPlayVideo(v, filteredAndSorted)}
+                  className="relative w-24 shrink-0 aspect-[16/10] rounded-xl overflow-hidden bg-[#1C3548] border border-[#4580A8]/15 cursor-pointer"
+                  aria-label={`تشغيل ${v.title}`}
+                >
+                  {v.thumbnail ? (
+                    <img
+                      src={v.thumbnail}
+                      alt={v.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-[#FFCC2A]">
+                      <AlertCircle className="w-4 h-4" />
+                    </div>
+                  )}
+                  <span
+                    dir="ltr"
+                    className={`absolute top-1 right-1 font-mono-num text-[10px] font-black px-1.5 py-0.5 rounded ${
+                      v.rank <= 3
+                        ? 'bg-[#FFCC2A] text-[#152430]'
+                        : 'bg-[#244F6E]/90 text-white'
+                    }`}
                   >
-                    <td className="py-3 px-4">
-                      <span
-                        dir="ltr"
-                        className={`font-mono-num text-xs font-black inline-flex items-center justify-center w-8 h-8 rounded-lg ${
-                          v.rank <= 3
-                            ? 'bg-[#FFCC2A] text-[#152430]'
-                            : v.rank <= 10
-                            ? 'bg-[#4580A8] text-white'
-                            : 'bg-[#F2F5F8] text-[#244F6E]'
-                        }`}
-                      >
-                        {v.rank}
+                    #{v.rank}
+                  </span>
+                </button>
+
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onPlayVideo(v, filteredAndSorted)}
+                    className="text-right font-extrabold text-sm text-[#152430] line-clamp-2 leading-snug cursor-pointer"
+                  >
+                    {v.title}
+                  </button>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span
+                      dir="ltr"
+                      className="font-mono-num inline-flex items-center gap-1 font-extrabold text-[#244F6E] bg-[#F2F5F8] px-2 py-0.5 rounded text-[11px]"
+                    >
+                      <Eye className="w-3 h-3 text-[#4580A8]" />
+                      {v.viewsDisplay}
+                    </span>
+                    {v.isReel && (
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#F58633]/15 text-[#A84805]">
+                        Reel
                       </span>
-                    </td>
-                    <td className="py-2.5 px-4">
-                      <button
-                        type="button"
-                        onClick={() => onPlayVideo(v, filteredAndSorted)}
-                        className="relative w-24 aspect-[16/10] rounded-lg overflow-hidden bg-[#1C3548] border border-[#4580A8]/15 block cursor-pointer"
-                        aria-label={`تشغيل ${v.title}`}
-                      >
-                        {v.thumbnail ? (
-                          <img
-                            src={v.thumbnail}
-                            alt={v.title}
-                            loading="lazy"
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-[#FFCC2A]">
-                            <AlertCircle className="w-4 h-4" />
-                          </div>
-                        )}
-                        <span className="absolute inset-0 bg-black/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                          <Play className="w-4 h-4 text-white fill-current" />
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onPlayVideo(v, filteredAndSorted)}
+                    className="min-w-[44px] min-h-[44px] rounded-xl bg-[#4580A8] hover:bg-[#244F6E] text-white flex items-center justify-center cursor-pointer"
+                    aria-label={`تشغيل ${v.title}`}
+                  >
+                    <Play className="w-4 h-4 fill-current" />
+                  </button>
+                  <a
+                    href={v.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-w-[44px] min-h-[36px] rounded-lg border border-[#4580A8]/20 text-[#486073] flex items-center justify-center"
+                    aria-label="فتح الرابط الأصلي"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* Tablet (iPad 768px+) & Desktop Ranking Table */}
+          <div className="hidden md:block bg-white rounded-2xl border border-[#4580A8]/15 shadow-[0_6px_24px_rgba(21,36,48,0.04)] overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-right border-collapse">
+                <thead>
+                  <tr className="bg-[#244F6E] text-white text-xs font-bold">
+                    <th className="py-3.5 px-4 w-16">الترتيب</th>
+                    <th className="py-3.5 px-4 w-28">المعاينة</th>
+                    <th className="py-3.5 px-4">اسم الحلقة (الأصلي)</th>
+                    <th className="py-3.5 px-4 w-32">المشاهدات</th>
+                    <th className="py-3.5 px-4 w-28">النوع</th>
+                    <th className="py-3.5 px-4 w-44 text-center">التشغيل والرابط</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#4580A8]/10 text-sm">
+                  {visibleRows.map((v) => (
+                    <tr
+                      key={v.id}
+                      className="hover:bg-[#EBF2F7]/50 transition-colors group"
+                    >
+                      <td className="py-3 px-4">
+                        <span
+                          dir="ltr"
+                          className={`font-mono-num text-xs font-black inline-flex items-center justify-center w-8 h-8 rounded-lg ${
+                            v.rank <= 3
+                              ? 'bg-[#FFCC2A] text-[#152430]'
+                              : v.rank <= 10
+                              ? 'bg-[#4580A8] text-white'
+                              : 'bg-[#F2F5F8] text-[#244F6E]'
+                          }`}
+                        >
+                          {v.rank}
                         </span>
-                      </button>
-                    </td>
-                    <td className="py-3 px-4">
-                      <button
-                        type="button"
-                        onClick={() => onPlayVideo(v, filteredAndSorted)}
-                        className="text-right font-extrabold text-[#152430] hover:text-[#4580A8] transition-colors cursor-pointer"
-                      >
-                        {v.title}
-                      </button>
-                      <div className="flex flex-wrap items-center gap-2 mt-1">
-                        {v.episodeNumber !== null && (
-                          <span className="text-[10px] font-bold text-[#4580A8] bg-[#4580A8]/10 px-2 py-0.5 rounded">
-                            الهدية #{v.episodeNumber}
-                          </span>
-                        )}
-                        {v.hasDuplicateTitle && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#486073] bg-[#F2F5F8] px-2 py-0.5 rounded">
-                            <CopyCheck className="w-2.5 h-2.5" />
-                            سجل مستقل بعنوان مكرر
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <span
-                        dir="ltr"
-                        className="font-mono-num inline-flex items-center gap-1.5 font-extrabold text-[#244F6E] bg-[#F2F5F8] px-2.5 py-1 rounded-lg text-xs"
-                      >
-                        <Eye className="w-3.5 h-3.5 text-[#4580A8]" />
-                        {v.viewsDisplay}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-xs font-bold">
-                      {v.isReel ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#F58633]/15 text-[#A84805]">
-                          <Film className="w-3 h-3" />
-                          Reel
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#4580A8]/10 text-[#244F6E]">
-                          Video
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center justify-center gap-2">
+                      </td>
+                      <td className="py-2.5 px-4">
                         <button
                           type="button"
                           onClick={() => onPlayVideo(v, filteredAndSorted)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#4580A8] hover:bg-[#244F6E] text-white text-xs font-bold transition-colors cursor-pointer"
+                          className="relative w-24 aspect-[16/10] rounded-lg overflow-hidden bg-[#1C3548] border border-[#4580A8]/15 block cursor-pointer"
+                          aria-label={`تشغيل ${v.title}`}
                         >
-                          <Play className="w-3 h-3 fill-current" />
-                          <span>{v.embeddable ? 'تشغيل' : 'معاينة'}</span>
+                          {v.thumbnail ? (
+                            <img
+                              src={v.thumbnail}
+                              alt={v.title}
+                              loading="lazy"
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-[#FFCC2A]">
+                              <AlertCircle className="w-4 h-4" />
+                            </div>
+                          )}
+                          <span className="absolute inset-0 bg-black/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Play className="w-4 h-4 text-white fill-current" />
+                          </span>
                         </button>
-                        <a
-                          href={v.sourceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="p-1.5 rounded-lg border border-[#4580A8]/20 text-[#486073] hover:text-[#152430] hover:bg-[#F2F5F8]"
-                          title="فتح الرابط الأصلي على فيسبوك"
+                      </td>
+                      <td className="py-3 px-4">
+                        <button
+                          type="button"
+                          onClick={() => onPlayVideo(v, filteredAndSorted)}
+                          className="text-right font-extrabold text-[#152430] hover:text-[#4580A8] transition-colors cursor-pointer"
                         >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                          {v.title}
+                        </button>
+                        <div className="flex flex-wrap items-center gap-2 mt-1">
+                          {v.episodeNumber !== null && (
+                            <span className="text-[10px] font-bold text-[#4580A8] bg-[#4580A8]/10 px-2 py-0.5 rounded">
+                              الهدية #{v.episodeNumber}
+                            </span>
+                          )}
+                          {v.hasDuplicateTitle && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#486073] bg-[#F2F5F8] px-2 py-0.5 rounded">
+                              <CopyCheck className="w-2.5 h-2.5" />
+                              سجل مستقل بعنوان مكرر
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <span
+                          dir="ltr"
+                          className="font-mono-num inline-flex items-center gap-1.5 font-extrabold text-[#244F6E] bg-[#F2F5F8] px-2.5 py-1 rounded-lg text-xs"
+                        >
+                          <Eye className="w-3.5 h-3.5 text-[#4580A8]" />
+                          {v.viewsDisplay}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-xs font-bold">
+                        {v.isReel ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#F58633]/15 text-[#A84805]">
+                            <Film className="w-3 h-3" />
+                            Reel
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#4580A8]/10 text-[#244F6E]">
+                            Video
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center justify-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => onPlayVideo(v, filteredAndSorted)}
+                            className="inline-flex items-center gap-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-[#4580A8] hover:bg-[#244F6E] text-white text-xs font-bold transition-colors cursor-pointer"
+                          >
+                            <Play className="w-3 h-3 fill-current" />
+                            <span>{v.embeddable ? 'تشغيل' : 'معاينة'}</span>
+                          </button>
+                          <a
+                            href={v.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg border border-[#4580A8]/20 text-[#486073] hover:text-[#152430] hover:bg-[#F2F5F8]"
+                            title="فتح الرابط الأصلي على فيسبوك"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+        </>
       )}
 
       {/* Show All Toggle for clean initial viewport */}

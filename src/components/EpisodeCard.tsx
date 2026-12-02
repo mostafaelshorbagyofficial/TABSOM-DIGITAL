@@ -123,7 +123,7 @@ export function EpisodeCard({ episode, onPlay }: EpisodeCardProps) {
             <button
               type="button"
               onClick={() => onPlay(episode)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#4580A8] hover:bg-[#244F6E] text-white text-xs font-extrabold transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl bg-[#4580A8] hover:bg-[#244F6E] text-white text-xs font-extrabold transition-colors cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>مشاهدة القصة</span>
@@ -134,7 +134,7 @@ export function EpisodeCard({ episode, onPlay }: EpisodeCardProps) {
                 href={episode.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#486073] hover:text-[#152430]"
+                className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[38px] px-2 text-[11px] font-semibold text-[#486073] hover:text-[#152430]"
               >
                 <span>رابط PDF</span>
                 <ExternalLink className="w-3 h-3" />

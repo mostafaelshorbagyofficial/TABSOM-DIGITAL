@@ -14,8 +14,8 @@ export function ClosingSection({ mode }: ClosingSectionProps) {
 
   return (
     <footer
-      className={`relative overflow-hidden bg-[#244F6E] text-white border-t border-white/15 ${
-        isPres ? 'p-6 sm:p-10 lg:p-14' : 'py-16 sm:py-24'
+      className={`relative overflow-hidden bg-[#244F6E] text-white border-t border-white/15 pb-safe ${
+        isPres ? 'p-5 sm:p-10 lg:p-14' : 'py-14 sm:py-24'
       }`}
     >
       {/* Yellow border box motif from Page 67 */}

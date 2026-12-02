@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Cairo, Manrope, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
@@ -23,12 +23,36 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: 'cover',
+  themeColor: '#4580A8',
+};
+
 export const metadata: Metadata = {
   title: 'TABSOM | تبسم — Interactive Digital Presentation Platform · ProMedia',
   description:
     'العرض الرقمي التفاعلي الرسمي لبرنامج تبسم (TABSOM) تقديم محمد الهجان وإنتاج بروميديا (ProMedia) — توثيق شامل لـ 51 قصة إنسانية و150 فيديو وتغطية إعلامية عربية وعالمية.',
+  applicationName: 'TABSOM | تبسم',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'تبسم | TABSOM',
+  },
+  formatDetection: {
+    telephone: true,
+    email: true,
+  },
   icons: {
-    icon: '/assets/brand/tabsom-pill.png',
+    icon: [
+      { url: '/assets/brand/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/assets/brand/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [
+      { url: '/assets/brand/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
   },
 };
 

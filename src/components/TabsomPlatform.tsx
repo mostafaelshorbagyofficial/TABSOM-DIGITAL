@@ -35,6 +35,7 @@ export function TabsomPlatform() {
   const [playerQueue, setPlayerQueue] = useState<PlayableMediaItem[]>([]);
   const [playerIndex, setPlayerIndex] = useState<number>(-1);
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const activeMedia =
     playerIndex >= 0 && playerIndex < playerQueue.length ? playerQueue[playerIndex] : null;
@@ -209,9 +210,39 @@ export function TabsomPlatform() {
         </main>
       )}
 
-      {/* MODE B: FULLSCREEN 16:9 PRESENTATION */}
+      {/* MODE B: FULLSCREEN 16:9 PRESENTATION (with mobile swipe & iOS safe areas) */}
       {mode === 'presentation' && (
-        <main className="h-screen w-screen pt-14 pb-14 bg-[#163146] overflow-hidden flex items-center justify-center">
+        <main
+          className="h-dvh w-screen bg-[#163146] overflow-hidden flex items-center justify-center"
+          style={{
+            paddingTop: 'calc(3.75rem + env(safe-area-inset-top, 0px))',
+            paddingBottom: 'calc(3.75rem + env(safe-area-inset-bottom, 0px))',
+          }}
+          onTouchStart={(e) => {
+            if (activeMedia || e.touches.length !== 1) return;
+            const target = e.target as HTMLElement | null;
+            if (target?.closest('input, select, textarea, [data-no-swipe]')) return;
+            touchStartRef.current = {
+              x: e.touches[0].clientX,
+              y: e.touches[0].clientY,
+            };
+          }}
+          onTouchEnd={(e) => {
+            if (!touchStartRef.current || activeMedia || e.changedTouches.length !== 1) {
+              touchStartRef.current = null;
+              return;
+            }
+            const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+            const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+            touchStartRef.current = null;
+
+            if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+              // In RTL: swipe left (dx < 0) advances Next; swipe right (dx > 0) goes Prev
+              if (dx < 0) handleNextSlide();
+              else handlePrevSlide();
+            }
+          }}
+        >
           <AnimatePresence mode="wait">
             <motion.div
               key={PRESENTATION_SECTIONS[currentSectionIndex].id}

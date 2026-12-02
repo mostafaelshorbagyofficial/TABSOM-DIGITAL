@@ -53,9 +53,9 @@ export function MediaCoverageSection({ mode }: MediaCoverageSectionProps) {
 
         {/* Media Coverage Grid */}
         <div
-          className={`grid gap-5 ${
+          className={`grid gap-4 sm:gap-5 ${
             isPres
-              ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'
+              ? 'grid-cols-1 min-[520px]:grid-cols-2 lg:grid-cols-4'
               : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
           }`}
         >
@@ -101,7 +101,7 @@ export function MediaCoverageSection({ mode }: MediaCoverageSectionProps) {
                 <button
                   type="button"
                   onClick={() => setActiveShot(null)}
-                  className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
                   aria-label="إغلاق"
                 >
                   <X className="w-4 h-4" />
