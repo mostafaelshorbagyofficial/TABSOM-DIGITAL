@@ -23,6 +23,7 @@ import { AboutSection } from './sections/AboutSection';
 import { ImpactSection } from './sections/ImpactSection';
 import { VideoLibrarySection } from './sections/VideoLibrarySection';
 import { MediaCoverageSection } from './sections/MediaCoverageSection';
+import { SponsorsSection } from './sections/SponsorsSection';
 import { ClosingSection } from './sections/ClosingSection';
 
 export function TabsomPlatform() {
@@ -170,6 +171,8 @@ export function TabsomPlatform() {
       case 7:
         return <MediaCoverageSection mode={currentMode} />;
       case 8:
+        return <SponsorsSection mode={currentMode} />;
+      case 9:
         return <ClosingSection mode={currentMode} />;
       default:
         return null;
@@ -249,7 +252,7 @@ export function TabsomPlatform() {
               initial={{ opacity: 0, x: -24 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 24 }}
-              transition={{ duration: 0.28, ease: 'easeOut' }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
               className="w-full h-full flex items-center justify-center"
             >
               <SlideContainer
@@ -258,7 +261,7 @@ export function TabsomPlatform() {
                 presentationBg={
                   currentSectionIndex === 0 || currentSectionIndex === 1 || currentSectionIndex === 3 || currentSectionIndex === 7
                     ? 'blue'
-                    : currentSectionIndex === 8
+                    : currentSectionIndex === 9
                     ? 'deep'
                     : 'light'
                 }

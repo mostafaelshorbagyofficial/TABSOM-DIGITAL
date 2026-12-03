@@ -2,6 +2,7 @@
 
 import { Play, Eye, Target, Heart, Share2, ExternalLink } from 'lucide-react';
 import type { PdfEpisode } from '@/data/episodes';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface EpisodeCardProps {
   episode: PdfEpisode;
@@ -9,6 +10,9 @@ interface EpisodeCardProps {
 }
 
 export function EpisodeCard({ episode, onPlay }: EpisodeCardProps) {
+  const { lang, isRtl } = useLanguage();
+  const isAr = lang === 'ar';
+
   return (
     <article className="group bg-white rounded-2xl border border-[#4580A8]/18 overflow-hidden shadow-[0_6px_24px_rgba(21,36,48,0.05)] hover:shadow-[0_16px_38px_rgba(36,79,110,0.14)] hover:border-[#4580A8]/45 transition-all duration-200 flex flex-col">
       {/* Original PDF Photo */}
@@ -16,7 +20,7 @@ export function EpisodeCard({ episode, onPlay }: EpisodeCardProps) {
         type="button"
         onClick={() => onPlay(episode)}
         className="relative aspect-[4/3] w-full bg-[#1C3548] overflow-hidden cursor-pointer focus-visible:outline-none"
-        aria-label={`تشغيل قصة ${episode.title}`}
+        aria-label={`${isAr ? 'تشغيل قصة' : 'Play story'} ${episode.title}`}
       >
         <img
           src={episode.pdfImage}
@@ -36,7 +40,7 @@ export function EpisodeCard({ episode, onPlay }: EpisodeCardProps) {
           </span>
           {episode.episodeNumber !== null && (
             <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#4580A8]/95 text-white">
-              الحلقة {episode.episodeNumber}
+              {isAr ? `الحلقة ${episode.episodeNumber}` : `Episode ${episode.episodeNumber}`}
             </span>
           )}
         </div>
@@ -70,15 +74,24 @@ export function EpisodeCard({ episode, onPlay }: EpisodeCardProps) {
       {/* Editorial Body */}
       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
         <div>
-          <h3 className="text-base sm:text-lg font-black text-[#244F6E] mb-2 group-hover:text-[#4580A8] transition-colors">
+          <h3
+            dir="rtl"
+            className={`text-base sm:text-lg font-black text-[#244F6E] mb-2 group-hover:text-[#4580A8] transition-colors ${
+              isRtl ? 'text-right' : 'text-left'
+            }`}
+          >
             {episode.title}
           </h3>
-          <p className="text-sm text-[#486073] leading-relaxed line-clamp-3">
+          <p
+            dir="rtl"
+            className={`text-sm text-[#486073] leading-relaxed line-clamp-3 ${
+              isRtl ? 'text-right' : 'text-left'
+            }`}
+          >
             {episode.description}
           </p>
         </div>
 
-        {/* 4 Documented Engagement Metrics */}
         <div className="space-y-3">
           <div className="grid grid-cols-4 gap-1.5 bg-[#F2F5F8] rounded-xl p-2 text-center">
             <div>
@@ -126,7 +139,7 @@ export function EpisodeCard({ episode, onPlay }: EpisodeCardProps) {
               className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl bg-[#4580A8] hover:bg-[#244F6E] text-white text-xs font-extrabold transition-colors cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
-              <span>مشاهدة القصة</span>
+              <span>{isAr ? 'مشاهدة القصة' : 'Watch Story'}</span>
             </button>
 
             {episode.sourceUrl ? (
@@ -136,11 +149,13 @@ export function EpisodeCard({ episode, onPlay }: EpisodeCardProps) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[38px] px-2 text-[11px] font-semibold text-[#486073] hover:text-[#152430]"
               >
-                <span>رابط PDF</span>
+                <span>{isAr ? 'رابط PDF' : 'PDF Link'}</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             ) : (
-              <span className="text-[11px] text-[#486073]/60">بدون رابط بالملف</span>
+              <span className="text-[11px] text-[#486073]/60">
+                {isAr ? 'بدون رابط بالملف' : 'No PDF URL recorded'}
+              </span>
             )}
           </div>
         </div>

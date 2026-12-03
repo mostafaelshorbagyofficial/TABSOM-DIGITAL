@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { ArrowDown, Play, Presentation } from 'lucide-react';
 import { PROGRAMME_DATA } from '@/data/programme';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface CoverSectionProps {
   mode: 'website' | 'presentation';
@@ -15,6 +16,8 @@ export function CoverSection({
   onStartPresentation,
   onExploreWebsite,
 }: CoverSectionProps) {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const isPres = mode === 'presentation';
 
   return (
@@ -23,7 +26,7 @@ export function CoverSection({
         isPres ? 'min-h-full flex items-center' : 'min-h-[88dvh] flex items-center pt-14'
       }`}
     >
-      {/* Decorative PDF Cover Geometry (Corner Striped Circles + Orange Lower Circles + Cross Grid) */}
+      {/* Decorative PDF Cover Geometry */}
       <div className="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full tabsom-stripes-white opacity-70" />
       <div className="pointer-events-none absolute -top-10 -right-6 w-52 h-52 rounded-full tabsom-stripes-orange opacity-85" />
       <div className="pointer-events-none absolute -top-20 -left-20 w-64 h-64 rounded-full tabsom-stripes-white opacity-70" />
@@ -72,7 +75,13 @@ export function CoverSection({
           />
           <span className="h-4 w-px bg-[#4580A8]/25" />
           <span className="text-[11px] sm:text-xs font-extrabold text-[#244F6E]">
-            إنتاج شركة بروميديا · <span dir="ltr" className="font-latin">ProMedia</span>
+            {isAr ? (
+              <>
+                إنتاج شركة بروميديا · <span dir="ltr" className="font-latin">ProMedia</span>
+              </>
+            ) : (
+              'Produced by ProMedia Studio'
+            )}
           </span>
         </motion.div>
 
@@ -112,7 +121,9 @@ export function CoverSection({
             {PROGRAMME_DATA.brand.subtitleEn}
           </h1>
           <p className="text-sm min-[380px]:text-base sm:text-2xl font-bold text-[#FFCC2A]">
-            برنامج تبسم الاجتماعي الإنساني · تقديم محمد الهجان
+            {isAr
+              ? 'برنامج تبسم الاجتماعي الإنساني · تقديم محمد الهجان'
+              : 'TABSOM Social & Humanitarian Programme · Hosted by Mohamed Elhagan'}
           </p>
 
           {/* PDF Divider Line: dot — www.promedia.com — dot */}
@@ -142,7 +153,11 @@ export function CoverSection({
                 className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-5 sm:px-6 py-3.5 rounded-2xl bg-[#FFCC2A] hover:bg-[#ffd654] text-[#152430] font-black text-sm sm:text-base shadow-xl transition-transform hover:-translate-y-0.5 cursor-pointer"
               >
                 <Presentation className="w-5 h-5" />
-                <span>بدء وضع العرض التقديمي (Fullscreen)</span>
+                <span>
+                  {isAr
+                    ? 'بدء وضع العرض التقديمي (Fullscreen)'
+                    : 'Start Fullscreen Presentation'}
+                </span>
               </button>
 
               <button
@@ -150,7 +165,7 @@ export function CoverSection({
                 onClick={onExploreWebsite}
                 className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 sm:px-6 py-3.5 rounded-2xl bg-white/14 hover:bg-white/22 border border-white/30 text-white font-extrabold text-sm sm:text-base backdrop-blur-sm transition-all cursor-pointer"
               >
-                <span>تصفح المنصة التفاعلية</span>
+                <span>{isAr ? 'تصفح المنصة التفاعلية' : 'Explore Interactive Platform'}</span>
                 <ArrowDown className="w-4 h-4" />
               </button>
             </>
@@ -160,10 +175,10 @@ export function CoverSection({
             <button
               type="button"
               onClick={onExploreWebsite}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#FFCC2A] text-[#152430] font-black text-sm shadow-lg cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-2xl bg-[#FFCC2A] text-[#152430] font-black text-sm shadow-lg cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current" />
-              <span>ابدأ استعراض الشرائح</span>
+              <span>{isAr ? 'ابدأ استعراض الشرائح' : 'Begin Slide Deck'}</span>
             </button>
           )}
         </motion.div>

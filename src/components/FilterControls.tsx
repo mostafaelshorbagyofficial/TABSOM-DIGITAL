@@ -2,6 +2,7 @@
 
 import { ArrowUpDown, LayoutGrid, List } from 'lucide-react';
 import type { VideoCategory } from '@/data/videos';
+import { useLanguage } from '@/context/LanguageContext';
 
 export type SortMode = 'rank-asc' | 'rank-desc' | 'views-desc' | 'views-asc' | 'title-asc';
 export type FormatFilter = 'all' | 'video' | 'reel' | 'embeddable';
@@ -17,13 +18,13 @@ interface FilterControlsProps {
   onViewModeChange?: (v: 'grid' | 'table') => void;
 }
 
-const CATEGORY_OPTIONS: { id: VideoCategory | 'all'; label: string }[] = [
-  { id: 'all', label: 'الكل (150)' },
-  { id: 'gift-series', label: 'سلسلة الهدية' },
-  { id: 'human-story', label: 'قصص إنسانية' },
-  { id: 'community-impact', label: 'مبادرات وتكافل' },
-  { id: 'seasonal', label: 'رمضان والأعياد' },
-  { id: 'brand-collaboration', label: 'شراكات' },
+const CATEGORY_OPTIONS: { id: VideoCategory | 'all'; labelAr: string; labelEn: string }[] = [
+  { id: 'all', labelAr: 'الكل (150)', labelEn: 'All (150)' },
+  { id: 'gift-series', labelAr: 'سلسلة الهدية', labelEn: 'Al-Hadeya Series' },
+  { id: 'human-story', labelAr: 'قصص إنسانية', labelEn: 'Human Stories' },
+  { id: 'community-impact', labelAr: 'مبادرات وتكافل', labelEn: 'Community Impact' },
+  { id: 'seasonal', labelAr: 'رمضان والأعياد', labelEn: 'Ramadan & Eid' },
+  { id: 'brand-collaboration', labelAr: 'شراكات', labelEn: 'Collaborations' },
 ];
 
 export function FilterControls({
@@ -36,9 +37,12 @@ export function FilterControls({
   viewMode,
   onViewModeChange,
 }: FilterControlsProps) {
+  const { lang, isRtl } = useLanguage();
+  const isAr = lang === 'ar';
+
   return (
     <div className="flex flex-col gap-3">
-      {/* Category Pills: smooth horizontal swipe on iPhone, wrapped on tablet/desktop */}
+      {/* Category Pills */}
       <div
         data-no-swipe
         className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pb-1 sm:pb-0"
@@ -56,7 +60,7 @@ export function FilterControls({
                   : 'bg-white text-[#486073] border border-[#4580A8]/15 hover:border-[#4580A8]/40 hover:text-[#152430]'
               }`}
             >
-              {opt.label}
+              {isAr ? opt.labelAr : opt.labelEn}
             </button>
           );
         })}
@@ -66,30 +70,48 @@ export function FilterControls({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="grid grid-cols-1 min-[440px]:grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
           <select
-            aria-label="تصفية حسب نوع الفيديو"
+            aria-label={isAr ? 'تصفية حسب نوع الفيديو' : 'Filter by video format'}
             value={format}
             onChange={(e) => onFormatChange(e.target.value as FormatFilter)}
             className="min-h-[44px] sm:min-h-[38px] w-full sm:w-auto rounded-xl bg-white border border-[#4580A8]/20 px-3 text-base md:text-xs font-semibold text-[#152430] cursor-pointer"
           >
-            <option value="all">جميع الصيغ والروابط</option>
-            <option value="video">فيديو فيسبوك (Share V)</option>
-            <option value="reel">ريلز (Reel)</option>
-            <option value="embeddable">قابل للتشغيل المدمج فقط</option>
+            <option value="all">{isAr ? 'جميع الصيغ والروابط' : 'All Formats & Links'}</option>
+            <option value="video">{isAr ? 'فيديو فيسبوك (Share V)' : 'Facebook Video (Share V)'}</option>
+            <option value="reel">{isAr ? 'ريلز (Reel)' : 'Facebook Reels'}</option>
+            <option value="embeddable">
+              {isAr ? 'قابل للتشغيل المدمج فقط' : 'Embeddable Inside Site Only'}
+            </option>
           </select>
 
           <div className="relative flex items-center w-full sm:w-auto">
-            <ArrowUpDown className="w-3.5 h-3.5 text-[#4580A8] pointer-events-none absolute right-2.5" />
+            <ArrowUpDown
+              className={`w-3.5 h-3.5 text-[#4580A8] pointer-events-none absolute ${
+                isRtl ? 'right-2.5' : 'left-2.5'
+              }`}
+            />
             <select
-              aria-label="الترتيب"
+              aria-label={isAr ? 'الترتيب' : 'Sort order'}
               value={sortMode}
               onChange={(e) => onSortChange(e.target.value as SortMode)}
-              className="min-h-[44px] sm:min-h-[38px] w-full sm:w-auto rounded-xl bg-white border border-[#4580A8]/20 pr-8 pl-3 text-base md:text-xs font-semibold text-[#152430] cursor-pointer"
+              className={`min-h-[44px] sm:min-h-[38px] w-full sm:w-auto rounded-xl bg-white border border-[#4580A8]/20 ${
+                isRtl ? 'pr-8 pl-3' : 'pl-8 pr-3'
+              } text-base md:text-xs font-semibold text-[#152430] cursor-pointer`}
             >
-              <option value="rank-asc">ترتيب الإكسل الأصلي (1 ← 150)</option>
-              <option value="rank-desc">ترتيب الإكسل العكسي (150 ← 1)</option>
-              <option value="views-desc">المشاهدات: الأعلى أولاً</option>
-              <option value="views-asc">المشاهدات: الأقل أولاً</option>
-              <option value="title-asc">أبجدياً حسب العنوان</option>
+              <option value="rank-asc">
+                {isAr ? 'ترتيب الإكسل الأصلي (1 ← 150)' : 'Excel Original Order (1 → 150)'}
+              </option>
+              <option value="rank-desc">
+                {isAr ? 'ترتيب الإكسل العكسي (150 ← 1)' : 'Excel Reverse Order (150 → 1)'}
+              </option>
+              <option value="views-desc">
+                {isAr ? 'المشاهدات: الأعلى أولاً' : 'Views: Highest First'}
+              </option>
+              <option value="views-asc">
+                {isAr ? 'المشاهدات: الأقل أولاً' : 'Views: Lowest First'}
+              </option>
+              <option value="title-asc">
+                {isAr ? 'أبجدياً حسب العنوان' : 'Alphabetical by Title'}
+              </option>
             </select>
           </div>
         </div>
@@ -106,7 +128,7 @@ export function FilterControls({
               }`}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
-              <span>بطاقات</span>
+              <span>{isAr ? 'بطاقات' : 'Cards'}</span>
             </button>
             <button
               type="button"
@@ -118,7 +140,7 @@ export function FilterControls({
               }`}
             >
               <List className="w-3.5 h-3.5" />
-              <span>جدول التصنيف</span>
+              <span>{isAr ? 'جدول التصنيف' : 'Ranking Table'}</span>
             </button>
           </div>
         )}

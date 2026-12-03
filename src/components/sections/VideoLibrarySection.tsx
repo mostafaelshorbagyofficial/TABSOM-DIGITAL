@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Film, ChevronDown, ChevronUp, PlayCircle } from 'lucide-react';
 import { EXCEL_VIDEOS, type VideoRecord, type VideoCategory } from '@/data/videos';
+import { useLanguage } from '@/context/LanguageContext';
 import { SearchBar } from '@/components/SearchBar';
 import { FilterControls, type FormatFilter, type SortMode } from '@/components/FilterControls';
 import { VideoCard } from '@/components/VideoCard';
@@ -13,6 +14,9 @@ interface VideoLibrarySectionProps {
 }
 
 export function VideoLibrarySection({ mode, onPlayVideo }: VideoLibrarySectionProps) {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
+
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<VideoCategory | 'all'>('all');
   const [format, setFormat] = useState<FormatFilter>('all');
@@ -48,7 +52,6 @@ export function VideoLibrarySection({ mode, onPlayVideo }: VideoLibrarySectionPr
     return sorted;
   }, [query, category, format, sortMode]);
 
-  // Presentation Mode: compact 6-card interactive preview of the 150-video library
   if (mode === 'presentation') {
     const showcase = filtered.slice(0, 6);
     return (
@@ -57,10 +60,14 @@ export function VideoLibrarySection({ mode, onPlayVideo }: VideoLibrarySectionPr
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#244F6E] bg-[#4580A8]/12 px-3 py-1 rounded-full mb-2">
               <Film className="w-3.5 h-3.5 text-[#F58633]" />
-              <span>القسم 07 · مكتبة الفيديوهات الكاملة ({EXCEL_VIDEOS.length} سجل)</span>
+              <span>
+                {isAr
+                  ? `القسم 07 · مكتبة الفيديوهات الكاملة (${EXCEL_VIDEOS.length} سجل)`
+                  : `Section 07 · Complete Video Library (${EXCEL_VIDEOS.length} Records)`}
+              </span>
             </span>
             <h2 className="text-2xl sm:text-3xl font-black text-[#152430]">
-              مكتبة تبسم المرئية الموحدة
+              {isAr ? 'مكتبة تبسم المرئية الموحدة' : 'TABSOM Searchable Video Library'}
             </h2>
           </div>
 
@@ -68,7 +75,7 @@ export function VideoLibrarySection({ mode, onPlayVideo }: VideoLibrarySectionPr
             <SearchBar
               value={query}
               onChange={setQuery}
-              placeholder="بحث سريع في 150 فيديو..."
+              placeholder={isAr ? 'بحث سريع في 150 فيديو...' : 'Quick search 150 videos...'}
               resultsCount={filtered.length}
               totalCount={EXCEL_VIDEOS.length}
             />
@@ -100,19 +107,31 @@ export function VideoLibrarySection({ mode, onPlayVideo }: VideoLibrarySectionPr
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#244F6E] bg-[#FFCC2A]/35 px-3.5 py-1.5 rounded-full mb-3">
             <PlayCircle className="w-4 h-4 text-[#244F6E]" />
-            <span>القسم 07 · الأرشيف الكامل القابل للبحث والتشغيل</span>
+            <span>
+              {isAr
+                ? 'القسم 07 · الأرشيف الكامل القابل للبحث والتشغيل'
+                : 'Section 07 · Full Searchable & Playable Archive'}
+            </span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-black text-[#152430] mb-3">
-            مكتبة الفيديوهات ({EXCEL_VIDEOS.length} فيديو)
+            {isAr
+              ? `مكتبة الفيديوهات (${EXCEL_VIDEOS.length} فيديو)`
+              : `Video Library (${EXCEL_VIDEOS.length} Videos)`}
           </h2>
           <p className="text-base text-[#486073] leading-relaxed">
-            تصفح جميع سجلات الفيديو الـ {EXCEL_VIDEOS.length} المستوردة من جدول الإكسل بصورها الحقيقية، مع إمكانية تشغيل كل فيديو في المشغل المدمج داخل المنصة أو الرجوع للرابط الأصلي.
+            {isAr
+              ? `تصفح جميع سجلات الفيديو الـ ${EXCEL_VIDEOS.length} المستوردة من جدول الإكسل بصورها الحقيقية، مع إمكانية تشغيل كل فيديو في المشغل المدمج داخل المنصة أو الرجوع للرابط الأصلي.`
+              : `Browse all ${EXCEL_VIDEOS.length} imported spreadsheet records with real platform thumbnails, embedded in-app playback, and verified original source links.`}
           </p>
         </div>
 
         <div className="flex items-center gap-3 text-xs font-bold bg-white border border-[#4580A8]/15 rounded-2xl px-4 py-3 shadow-sm shrink-0">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-          <span>148 فيديو متاح للتشغيل المدمج · 2 رابط خارجي فقط</span>
+          <span>
+            {isAr
+              ? '148 فيديو متاح للتشغيل المدمج · 2 رابط خارجي فقط'
+              : '148 Embeddable Videos · 2 External Fallback Only'}
+          </span>
         </div>
       </div>
 
@@ -121,7 +140,11 @@ export function VideoLibrarySection({ mode, onPlayVideo }: VideoLibrarySectionPr
         <SearchBar
           value={query}
           onChange={setQuery}
-          placeholder="ابحث في مكتبة الفيديوهات (150 سجل)..."
+          placeholder={
+            isAr
+              ? 'ابحث في مكتبة الفيديوهات (150 سجل)...'
+              : 'Search across the full 150-video library...'
+          }
           resultsCount={filtered.length}
           totalCount={EXCEL_VIDEOS.length}
         />
@@ -139,7 +162,9 @@ export function VideoLibrarySection({ mode, onPlayVideo }: VideoLibrarySectionPr
       {/* Video Cards Grid */}
       {filtered.length === 0 ? (
         <div className="bg-white rounded-2xl border border-[#4580A8]/15 p-10 text-center">
-          <p className="text-base font-bold text-[#152430]">لم يتم العثور على فيديوهات مطابقة</p>
+          <p className="text-base font-bold text-[#152430]">
+            {isAr ? 'لم يتم العثور على فيديوهات مطابقة' : 'No videos found'}
+          </p>
           <button
             type="button"
             onClick={() => {
@@ -147,9 +172,9 @@ export function VideoLibrarySection({ mode, onPlayVideo }: VideoLibrarySectionPr
               setCategory('all');
               setFormat('all');
             }}
-            className="mt-3 px-4 py-2 rounded-xl bg-[#4580A8] text-white text-xs font-bold cursor-pointer"
+            className="mt-3 min-h-[44px] px-4 py-2 rounded-xl bg-[#4580A8] text-white text-xs font-bold cursor-pointer"
           >
-            إظهار المكتبة كاملة
+            {isAr ? 'إظهار المكتبة كاملة' : 'Show Full Library'}
           </button>
         </div>
       ) : (
@@ -169,17 +194,21 @@ export function VideoLibrarySection({ mode, onPlayVideo }: VideoLibrarySectionPr
               <button
                 type="button"
                 onClick={() => setShowAll((s) => !s)}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#4580A8] hover:bg-[#244F6E] text-white font-extrabold text-sm shadow-md transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 min-h-[44px] px-6 py-3 rounded-2xl bg-[#4580A8] hover:bg-[#244F6E] text-white font-extrabold text-sm shadow-md transition-colors cursor-pointer"
               >
                 {showAll ? (
                   <>
                     <ChevronUp className="w-4 h-4" />
-                    <span>عرض أول 24 فيديو فقط</span>
+                    <span>{isAr ? 'عرض أول 24 فيديو فقط' : 'Show First 24 Videos Only'}</span>
                   </>
                 ) : (
                   <>
                     <ChevronDown className="w-4 h-4" />
-                    <span>تحميل وعرض باقي المكتبة ({filtered.length - 24} فيديو إضافي)</span>
+                    <span>
+                      {isAr
+                        ? `تحميل وعرض باقي المكتبة (${filtered.length - 24} فيديو إضافي)`
+                        : `Load & Show All Remaining (${filtered.length - 24} more videos)`}
+                    </span>
                   </>
                 )}
               </button>

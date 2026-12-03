@@ -2,6 +2,7 @@
 
 import { Play, Eye, ExternalLink, Film, AlertCircle, CopyCheck } from 'lucide-react';
 import type { VideoRecord } from '@/data/videos';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface VideoCardProps {
   video: VideoRecord;
@@ -10,14 +11,19 @@ interface VideoCardProps {
 }
 
 export function VideoCard({ video, onPlay, compact = false }: VideoCardProps) {
+  const { lang, isRtl } = useLanguage();
+  const isAr = lang === 'ar';
+
   return (
     <article className="group bg-white rounded-2xl border border-[#4580A8]/15 overflow-hidden shadow-[0_4px_20px_rgba(21,36,48,0.04)] hover:shadow-[0_14px_34px_rgba(36,79,110,0.12)] hover:border-[#4580A8]/40 transition-all duration-200 flex flex-col">
-      {/* Thumbnail Stage (Consistent 16:10 aspect ratio) */}
+      {/* Thumbnail Stage */}
       <button
         type="button"
         onClick={() => onPlay(video)}
-        className="relative aspect-[16/10] w-full bg-[#1C3548] overflow-hidden cursor-pointer text-right focus-visible:outline-none"
-        aria-label={`تشغيل فيديو ${video.title}`}
+        className={`relative aspect-[16/10] w-full bg-[#1C3548] overflow-hidden cursor-pointer ${
+          isRtl ? 'text-right' : 'text-left'
+        } focus-visible:outline-none`}
+        aria-label={`${isAr ? 'تشغيل فيديو' : 'Play video'} ${video.title}`}
       >
         {video.thumbnail ? (
           <img
@@ -29,12 +35,15 @@ export function VideoCard({ video, onPlay, compact = false }: VideoCardProps) {
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-[#244F6E] to-[#173044] text-white/80">
             <AlertCircle className="w-7 h-7 text-[#FFCC2A] mb-2" />
-            <span className="text-xs font-bold text-center">الصورة المصغرة غير متاحة من المصدر</span>
-            <span className="text-[10px] text-white/55 mt-0.5">المصدر الأصلي محفوظ</span>
+            <span className="text-xs font-bold text-center">
+              {isAr ? 'الصورة المصغرة غير متاحة من المصدر' : 'Thumbnail unavailable from source'}
+            </span>
+            <span className="text-[10px] text-white/55 mt-0.5">
+              {isAr ? 'المصدر الأصلي محفوظ' : 'Original source link preserved'}
+            </span>
           </div>
         )}
 
-        {/* Scrim */}
         <div className="absolute inset-0 bg-gradient-to-t from-[#10202D]/85 via-[#10202D]/15 to-transparent opacity-85 group-hover:opacity-95 transition-opacity" />
 
         {/* Top Badges */}
@@ -55,7 +64,7 @@ export function VideoCard({ video, onPlay, compact = false }: VideoCardProps) {
             )}
             {!video.embeddable && (
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-black/70 text-[#FFCC2A] border border-white/15">
-                رابط خارجي
+                {isAr ? 'رابط خارجي' : 'External Link'}
               </span>
             )}
           </div>
@@ -80,7 +89,7 @@ export function VideoCard({ video, onPlay, compact = false }: VideoCardProps) {
 
           {video.episodeNumber !== null && (
             <span className="text-[11px] font-bold bg-[#4580A8]/90 px-2 py-0.5 rounded-md">
-              حلقة {video.episodeNumber}
+              {isAr ? `حلقة ${video.episodeNumber}` : `Ep. ${video.episodeNumber}`}
             </span>
           )}
         </div>
@@ -89,16 +98,25 @@ export function VideoCard({ video, onPlay, compact = false }: VideoCardProps) {
       {/* Card Body */}
       <div className={`${compact ? 'p-3.5' : 'p-4'} flex-1 flex flex-col justify-between gap-3`}>
         <div>
-          <h3 className="text-sm sm:text-[15px] font-extrabold text-[#152430] leading-snug line-clamp-2 group-hover:text-[#4580A8] transition-colors">
+          <h3
+            dir="rtl"
+            className={`text-sm sm:text-[15px] font-extrabold text-[#152430] leading-snug line-clamp-2 group-hover:text-[#4580A8] transition-colors ${
+              isRtl ? 'text-right' : 'text-left'
+            }`}
+          >
             {video.title}
           </h3>
           {video.hasDuplicateTitle && (
             <span
               className="inline-flex items-center gap-1 mt-1.5 text-[10px] font-semibold text-[#486073] bg-[#F2F5F8] px-2 py-0.5 rounded"
-              title="سجل منفصل في الإكسل بعنوان مكرر ورابط مستقل"
+              title={
+                isAr
+                  ? 'سجل منفصل في الإكسل بعنوان مكرر ورابط مستقل'
+                  : 'Separate Excel record with duplicate title and distinct link'
+              }
             >
               <CopyCheck className="w-3 h-3 text-[#4580A8]" />
-              سجل مستقل بعنوان مكرر
+              {isAr ? 'سجل مستقل بعنوان مكرر' : 'Distinct record · shared title'}
             </span>
           )}
         </div>
@@ -110,7 +128,15 @@ export function VideoCard({ video, onPlay, compact = false }: VideoCardProps) {
             className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] text-xs font-extrabold text-[#4580A8] hover:text-[#244F6E] cursor-pointer"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
-            <span>{video.embeddable ? 'مشاهدة داخل المنصة' : 'عرض التفاصيل'}</span>
+            <span>
+              {video.embeddable
+                ? isAr
+                  ? 'مشاهدة داخل المنصة'
+                  : 'Watch In-App'
+                : isAr
+                ? 'عرض التفاصيل'
+                : 'View Details'}
+            </span>
           </button>
 
           <a
@@ -118,9 +144,9 @@ export function VideoCard({ video, onPlay, compact = false }: VideoCardProps) {
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] px-1.5 text-[11px] font-semibold text-[#486073] hover:text-[#152430]"
-            title="فتح الرابط الأصلي على فيسبوك"
+            title={isAr ? 'فتح الرابط الأصلي على فيسبوك' : 'Open original Facebook link'}
           >
-            <span>المصدر</span>
+            <span>{isAr ? 'المصدر' : 'Source'}</span>
             <ExternalLink className="w-3 h-3" />
           </a>
         </div>

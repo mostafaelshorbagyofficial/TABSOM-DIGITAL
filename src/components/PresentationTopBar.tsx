@@ -1,7 +1,8 @@
 'use client';
 
-import { Maximize2, Minimize2, Presentation, Globe, ChevronDown } from 'lucide-react';
+import { Maximize2, Minimize2, Presentation, Globe, ChevronDown, Languages } from 'lucide-react';
 import { PRESENTATION_SECTIONS } from '@/data/sections';
+import { useLanguage } from '@/context/LanguageContext';
 import { ProgressIndicator } from './ProgressIndicator';
 
 interface PresentationTopBarProps {
@@ -23,6 +24,8 @@ export function PresentationTopBar({
   onToggleMode,
   onToggleFullscreen,
 }: PresentationTopBarProps) {
+  const { lang, toggleLang } = useLanguage();
+  const isAr = lang === 'ar';
   const active = PRESENTATION_SECTIONS[currentSectionIndex] ?? PRESENTATION_SECTIONS[0];
   const isPres = mode === 'presentation';
 
@@ -34,47 +37,36 @@ export function PresentationTopBar({
           : 'bg-white/94 text-[#152430] border-b border-[#4580A8]/15 backdrop-blur-md shadow-[0_2px_16px_rgba(21,36,48,0.05)]'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-safe sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-3">
-        {/* Right (RTL start): Brand + Current Section */}
+      <div className="max-w-7xl mx-auto px-safe sm:px-6 h-14 flex items-center justify-between gap-1 sm:gap-2.5">
+        {/* Start: Brand + Current Section */}
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={() => onSelectSection(0)}
             className="shrink-0 min-h-[44px] flex items-center rounded-full focus-visible:outline-none cursor-pointer"
-            title="العودة إلى الغلاف"
+            title={isAr ? 'العودة إلى الغلاف' : 'Back to Cover'}
           >
             <img
               src="/assets/brand/tabsom-pill.png"
-              alt="شعار تبسم"
+              alt="TABSOM | تبسم"
               className="h-6 sm:h-8 w-auto object-contain"
             />
           </button>
 
           <div
-            className={`hidden lg:block h-5 w-px ${
+            className={`${isPres ? 'hidden md:block' : 'hidden'} h-5 w-px ${
               isPres ? 'bg-white/20' : 'bg-[#4580A8]/20'
             }`}
           />
 
-          <div className="hidden lg:flex items-center gap-2 min-w-0">
+          <div className={`${isPres ? 'hidden md:flex' : 'hidden'} items-center gap-2 min-w-0`}>
             <span
-              className={`font-mono-num text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                isPres
-                  ? 'bg-[#FFCC2A] text-[#152430]'
-                  : 'bg-[#4580A8]/12 text-[#244F6E]'
-              }`}
+              className="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 bg-[#FFCC2A] text-[#152430]"
             >
               {active.code}
             </span>
-            <span className="text-xs font-bold whitespace-nowrap truncate max-w-[130px] xl:max-w-none">
-              {active.titleAr}
-            </span>
-            <span
-              className={`hidden 2xl:inline text-xs font-latin whitespace-nowrap ${
-                isPres ? 'text-white/65' : 'text-[#486073]'
-              }`}
-            >
-              · {active.titleEn}
+            <span className="text-xs font-bold whitespace-nowrap truncate max-w-[140px] 2xl:max-w-none">
+              {isAr ? active.titleAr : active.titleEn}
             </span>
           </div>
         </div>
@@ -82,8 +74,8 @@ export function PresentationTopBar({
         {/* Center: Compact Section Navigation (Desktop Website Mode) */}
         {!isPres && (
           <nav
-            aria-label="أقسام العرض"
-            className="hidden lg:flex flex-1 items-center justify-center gap-0.5 min-w-0"
+            aria-label={isAr ? 'أقسام العرض' : 'Presentation Sections'}
+            className="hidden lg:flex flex-1 items-center justify-center gap-0.5 min-w-0 overflow-x-auto no-scrollbar"
           >
             {PRESENTATION_SECTIONS.map((sec) => {
               const isActive = sec.index === currentSectionIndex;
@@ -92,13 +84,13 @@ export function PresentationTopBar({
                   key={sec.id}
                   type="button"
                   onClick={() => onSelectSection(sec.index)}
-                  className={`px-1.5 xl:px-2 py-1.5 rounded-lg text-[11px] xl:text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                  className={`px-1.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer ${
                     isActive
                       ? 'bg-[#4580A8] text-white shadow-sm'
                       : 'text-[#486073] hover:text-[#152430] hover:bg-[#4580A8]/8'
                   }`}
                 >
-                  {sec.titleAr}
+                  {isAr ? sec.titleAr : sec.titleEn}
                 </button>
               );
             })}
@@ -115,8 +107,8 @@ export function PresentationTopBar({
                   key={sec.id}
                   type="button"
                   onClick={() => onSelectSection(sec.index)}
-                  title={`${sec.code} — ${sec.titleAr}`}
-                  aria-label={`الانتقال إلى ${sec.titleAr}`}
+                  title={`${sec.code} — ${isAr ? sec.titleAr : sec.titleEn}`}
+                  aria-label={`${sec.code} ${isAr ? sec.titleAr : sec.titleEn}`}
                   className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
                     isActive
                       ? 'w-7 bg-[#FFCC2A]'
@@ -128,15 +120,17 @@ export function PresentationTopBar({
           </div>
         )}
 
-        {/* Left (RTL end): Mobile Select + Slide Counter + Mode & Fullscreen Controls */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-          {/* Mobile & Tablet Section Select (16px font on mobile prevents iOS Safari auto-zoom) */}
+        {/* End: Select + Language Switcher + Counter + Mode + Fullscreen */}
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {/* Mobile & Tablet Section Select */}
           <div className="relative lg:hidden">
             <select
-              aria-label="الانتقال إلى قسم"
+              aria-label={isAr ? 'الانتقال إلى قسم' : 'Jump to section'}
               value={currentSectionIndex}
               onChange={(e) => onSelectSection(Number(e.target.value))}
-              className={`appearance-none min-h-[44px] xl:min-h-[38px] text-base lg:text-xs font-bold rounded-xl pe-6 ps-2 border transition-colors cursor-pointer max-w-[116px] min-[375px]:max-w-[146px] sm:max-w-[180px] truncate ${
+              className={`appearance-none min-h-[44px] xl:min-h-[38px] text-base lg:text-xs font-bold rounded-xl ${
+                isAr ? 'pe-6 ps-2' : 'ps-2 pe-6'
+              } border transition-colors cursor-pointer max-w-[96px] min-[375px]:max-w-[116px] sm:max-w-[160px] truncate ${
                 isPres
                   ? 'bg-white/10 text-white border-white/20'
                   : 'bg-[#F2F5F8] text-[#152430] border-[#4580A8]/20'
@@ -144,17 +138,39 @@ export function PresentationTopBar({
             >
               {PRESENTATION_SECTIONS.map((sec) => (
                 <option key={sec.id} value={sec.index} className="text-[#152430] bg-white">
-                  {sec.code} · {sec.titleAr}
+                  {sec.code} · {isAr ? sec.titleAr : sec.titleEn}
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-3.5 h-3.5 pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 opacity-70" />
+            <ChevronDown
+              className={`w-3.5 h-3.5 pointer-events-none absolute ${
+                isAr ? 'left-1.5' : 'right-1.5'
+              } top-1/2 -translate-y-1/2 opacity-70`}
+            />
           </div>
 
-          {/* Slide counter 01 / 09 */}
+          {/* Language Switcher (EN / AR) */}
+          <button
+            type="button"
+            onClick={toggleLang}
+            className={`inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] xl:min-h-[38px] px-2 sm:px-2.5 rounded-xl border text-xs font-extrabold transition-colors cursor-pointer ${
+              isPres
+                ? 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                : 'border-[#4580A8]/25 bg-[#F2F5F8] text-[#244F6E] hover:bg-[#EBF2F7]'
+            }`}
+            title={isAr ? 'Switch to English (LTR)' : 'التبديل إلى العربية (RTL)'}
+            aria-label={isAr ? 'Switch to English' : 'التبديل إلى العربية'}
+          >
+            <Languages className="w-3.5 h-3.5 hidden sm:inline" />
+            <span dir="ltr" className="font-mono-num text-[11px] font-black">
+              {isAr ? 'EN' : 'AR'}
+            </span>
+          </button>
+
+          {/* Slide counter 01 / 10 */}
           <div
             dir="ltr"
-            className={`hidden min-[380px]:inline-flex items-center justify-center font-mono-num text-[11px] sm:text-xs font-bold px-2 sm:px-2.5 min-h-[36px] rounded-xl border ${
+            className={`hidden min-[390px]:inline-flex items-center justify-center font-mono-num text-[11px] font-bold px-2 min-h-[36px] rounded-xl border ${
               isPres
                 ? 'bg-white/10 border-white/20 text-white'
                 : 'bg-[#F2F5F8] border-[#4580A8]/15 text-[#244F6E]'
@@ -164,7 +180,7 @@ export function PresentationTopBar({
             {String(PRESENTATION_SECTIONS.length).padStart(2, '0')}
           </div>
 
-          {/* Mode Toggle (min 44px touch target on mobile & tablet) */}
+          {/* Mode Toggle */}
           <button
             type="button"
             onClick={onToggleMode}
@@ -173,23 +189,39 @@ export function PresentationTopBar({
                 ? 'bg-[#FFCC2A] text-[#152430] hover:bg-[#ffd654]'
                 : 'bg-[#4580A8] text-white hover:bg-[#366a8d]'
             }`}
-            title={isPres ? 'العودة لوضع الموقع التفاعلي' : 'تفعيل وضع العرض التقديمي'}
-            aria-label={isPres ? 'العودة لوضع الموقع' : 'تفعيل وضع العرض التقديمي'}
+            title={
+              isPres
+                ? isAr
+                  ? 'العودة لوضع الموقع التفاعلي'
+                  : 'Switch to Website Mode'
+                : isAr
+                ? 'تفعيل وضع العرض التقديمي'
+                : 'Switch to Presentation Mode'
+            }
+            aria-label={
+              isPres
+                ? isAr
+                  ? 'العودة لوضع الموقع'
+                  : 'Website Mode'
+                : isAr
+                ? 'وضع العرض التقديمي'
+                : 'Presentation Mode'
+            }
           >
             {isPres ? (
               <>
                 <Globe className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-                <span className="hidden sm:inline">وضع الموقع</span>
+                <span className="hidden sm:inline">{isAr ? 'وضع الموقع' : 'Website'}</span>
               </>
             ) : (
               <>
                 <Presentation className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-                <span className="hidden sm:inline">وضع العرض</span>
+                <span className="hidden sm:inline">{isAr ? 'وضع العرض' : 'Present'}</span>
               </>
             )}
           </button>
 
-          {/* Fullscreen Toggle (min 44px touch target on mobile & tablet) */}
+          {/* Fullscreen Toggle */}
           <button
             type="button"
             onClick={onToggleFullscreen}
@@ -198,19 +230,21 @@ export function PresentationTopBar({
                 ? 'border-white/25 bg-white/10 text-white hover:bg-white/20'
                 : 'border-[#4580A8]/20 bg-white text-[#244F6E] hover:bg-[#EBF2F7]'
             }`}
-            title={isFullscreen ? 'الخروج من ملء الشاشة (Esc)' : 'عرض بملء الشاشة (F)'}
-            aria-label={isFullscreen ? 'الخروج من ملء الشاشة' : 'عرض بملء الشاشة'}
+            title={
+              isFullscreen
+                ? isAr
+                  ? 'الخروج من ملء الشاشة (Esc)'
+                  : 'Exit Fullscreen (Esc)'
+                : isAr
+                ? 'عرض بملء الشاشة (F)'
+                : 'Fullscreen (F)'
+            }
+            aria-label={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
           >
             {isFullscreen ? (
-              <>
-                <Minimize2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-                <span className="hidden xl:inline">خروج</span>
-              </>
+              <Minimize2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             ) : (
-              <>
-                <Maximize2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-                <span className="hidden xl:inline">ملء الشاشة</span>
-              </>
+              <Maximize2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             )}
           </button>
         </div>

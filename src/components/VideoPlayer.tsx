@@ -18,8 +18,10 @@ import {
   Play,
   Loader2,
   ArrowRight,
+  ArrowLeft,
 } from 'lucide-react';
 import type { PlayableMediaItem } from '@/types/media';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface VideoPlayerProps {
   item: PlayableMediaItem | null;
@@ -45,6 +47,8 @@ function VideoPlayerInner({
   hasPrev?: boolean;
   hasNext?: boolean;
 }) {
+  const { lang, isRtl } = useLanguage();
+  const isAr = lang === 'ar';
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [iframeLoaded, setIframeLoaded] = useState(false);
   const [forceFallback, setForceFallback] = useState(false);
@@ -60,15 +64,17 @@ function VideoPlayerInner({
         } else {
           onClose();
         }
-      } else if (e.key === 'ArrowRight' && hasPrev && onPrev) {
-        onPrev();
-      } else if (e.key === 'ArrowLeft' && hasNext && onNext) {
-        onNext();
+      } else if (e.key === 'ArrowRight') {
+        if (isRtl && hasPrev && onPrev) onPrev();
+        else if (!isRtl && hasNext && onNext) onNext();
+      } else if (e.key === 'ArrowLeft') {
+        if (isRtl && hasNext && onNext) onNext();
+        else if (!isRtl && hasPrev && onPrev) onPrev();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, onPrev, onNext, hasPrev, hasNext]);
+  }, [onClose, onPrev, onNext, hasPrev, hasNext, isRtl]);
 
   useEffect(() => {
     const onFs = () => setIsPlayerFullscreen(Boolean(document.fullscreenElement));
@@ -92,6 +98,10 @@ function VideoPlayerInner({
         embedHref
       )}&show_text=false&width=720&autoplay=true`
     : null;
+
+  const BackIcon = isRtl ? ArrowRight : ArrowLeft;
+  const PrevIcon = isRtl ? ChevronRight : ChevronLeft;
+  const NextIcon = isRtl ? ChevronLeft : ChevronRight;
 
   return (
     <motion.div
@@ -127,8 +137,10 @@ function VideoPlayerInner({
               onClick={onClose}
               className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition-colors cursor-pointer shrink-0"
             >
-              <ArrowRight className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-              <span className="hidden min-[380px]:inline">العودة للعرض</span>
+              <BackIcon className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+              <span className="hidden min-[380px]:inline">
+                {isAr ? 'العودة للعرض' : 'Back'}
+              </span>
             </button>
 
             <div className="min-w-0">
@@ -141,7 +153,9 @@ function VideoPlayerInner({
                     #{item.rank}
                   </span>
                 )}
-                <h2 className="text-xs sm:text-base font-extrabold truncate">{item.title}</h2>
+                <h2 dir="rtl" className="text-xs sm:text-base font-extrabold truncate">
+                  {item.title}
+                </h2>
               </div>
               {item.subtitle && (
                 <p className="text-[11px] text-white/60 truncate mt-0.5">{item.subtitle}</p>
@@ -155,10 +169,10 @@ function VideoPlayerInner({
                 type="button"
                 onClick={onPrev}
                 className="min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-                title="الفيديو السابق"
-                aria-label="الفيديو السابق"
+                title={isAr ? 'الفيديو السابق' : 'Previous Video'}
+                aria-label={isAr ? 'الفيديو السابق' : 'Previous Video'}
               >
-                <ChevronRight className="w-4 h-4" />
+                <PrevIcon className="w-4 h-4" />
               </button>
             )}
             {hasNext && onNext && (
@@ -166,10 +180,10 @@ function VideoPlayerInner({
                 type="button"
                 onClick={onNext}
                 className="min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-                title="الفيديو التالي"
-                aria-label="الفيديو التالي"
+                title={isAr ? 'الفيديو التالي' : 'Next Video'}
+                aria-label={isAr ? 'الفيديو التالي' : 'Next Video'}
               >
-                <ChevronLeft className="w-4 h-4" />
+                <NextIcon className="w-4 h-4" />
               </button>
             )}
 
@@ -177,8 +191,16 @@ function VideoPlayerInner({
               type="button"
               onClick={togglePlayerFullscreen}
               className="hidden sm:flex min-w-[38px] min-h-[38px] items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-              title={isPlayerFullscreen ? 'تصغير المشغل' : 'تكبير المشغل'}
-              aria-label="ملء الشاشة"
+              title={
+                isPlayerFullscreen
+                  ? isAr
+                    ? 'تصغير المشغل'
+                    : 'Exit Player Fullscreen'
+                  : isAr
+                  ? 'تكبير المشغل'
+                  : 'Player Fullscreen'
+              }
+              aria-label={isAr ? 'ملء الشاشة' : 'Fullscreen'}
             >
               {isPlayerFullscreen ? (
                 <Minimize2 className="w-4 h-4" />
@@ -191,8 +213,8 @@ function VideoPlayerInner({
               type="button"
               onClick={onClose}
               className="min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center rounded-xl bg-white/10 hover:bg-[#F58633] text-white transition-colors cursor-pointer"
-              title="إغلاق المشغل (Esc)"
-              aria-label="إغلاق"
+              title={isAr ? 'إغلاق المشغل (Esc)' : 'Close Player (Esc)'}
+              aria-label={isAr ? 'إغلاق' : 'Close'}
             >
               <X className="w-4 h-4" />
             </button>
@@ -200,7 +222,10 @@ function VideoPlayerInner({
         </div>
 
         {/* Main Stage */}
-        <div className="overflow-y-auto flex-1 overscroll-contain" style={{ WebkitOverflowScrolling: 'touch' }}>
+        <div
+          className="overflow-y-auto flex-1 overscroll-contain"
+          style={{ WebkitOverflowScrolling: 'touch' }}
+        >
           <div className="relative w-full bg-[#09131C] flex items-center justify-center min-h-[220px] sm:min-h-[380px]">
             {item.thumbnail && (
               <img
@@ -227,7 +252,11 @@ function VideoPlayerInner({
                     )}
                     <div className="flex items-center gap-2 text-sm font-bold text-[#FFCC2A]">
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>جاري تحميل المشغل المدمج من فيسبوك...</span>
+                      <span>
+                        {isAr
+                          ? 'جاري تحميل المشغل المدمج من فيسبوك...'
+                          : 'Loading embedded Facebook player...'}
+                      </span>
                     </div>
                   </div>
                 )}
@@ -267,12 +296,20 @@ function VideoPlayerInner({
                   <div className="bg-[#1B3447]/95 border border-[#FFCC2A]/35 rounded-2xl p-5 w-full">
                     <div className="inline-flex items-center gap-2 text-[#FFCC2A] font-extrabold text-sm mb-2">
                       <AlertTriangle className="w-4 h-4" />
-                      <span>المشغل المدمج غير متاح لهذا الفيديو</span>
+                      <span>
+                        {isAr
+                          ? 'المشغل المدمج غير متاح لهذا الفيديو'
+                          : 'Embedded Player Unavailable for This Video'}
+                      </span>
                     </div>
                     <p className="text-xs sm:text-sm text-white/80 leading-relaxed mb-4">
                       {item.sourceUrl
-                        ? 'قد يكون التضمين المباشر مقيداً من إعدادات الخصوصية أو الصلاحيات على فيسبوك. الصورة الأصلية ورابط المصدر الأصلي محفوظان بالكامل.'
-                        : 'لم يتم تسجيل رابط فيديو لهذا السجل في الملف المرجعي الأصلي.'}
+                        ? isAr
+                          ? 'قد يكون التضمين المباشر مقيداً من إعدادات الخصوصية أو الصلاحيات على فيسبوك. الصورة الأصلية ورابط المصدر الأصلي محفوظان بالكامل.'
+                          : 'Direct embedding may be restricted by Facebook privacy or availability settings. The original thumbnail and source URL are preserved.'
+                        : isAr
+                        ? 'لم يتم تسجيل رابط فيديو لهذا السجل في الملف المرجعي الأصلي.'
+                        : 'No video URL was recorded for this entry in the original reference file.'}
                     </p>
                     {item.sourceUrl && (
                       <div className="flex flex-wrap items-center justify-center gap-2.5">
@@ -280,9 +317,11 @@ function VideoPlayerInner({
                           href={item.sourceUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FFCC2A] text-[#152430] font-extrabold text-xs hover:bg-[#ffd654] transition-colors"
+                          className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-[#FFCC2A] text-[#152430] font-extrabold text-xs hover:bg-[#ffd654] transition-colors"
                         >
-                          <span>فتح المصدر الأصلي على فيسبوك</span>
+                          <span>
+                            {isAr ? 'فتح المصدر الأصلي على فيسبوك' : 'Open Original Source on Facebook'}
+                          </span>
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                         {item.embeddable && (
@@ -294,10 +333,10 @@ function VideoPlayerInner({
                               setIframeLoaded(false);
                               setReloadNonce((n) => n + 1);
                             }}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer"
+                            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer"
                           >
                             <RotateCcw className="w-3.5 h-3.5" />
-                            <span>إعادة محاولة التضمين</span>
+                            <span>{isAr ? 'إعادة محاولة التضمين' : 'Retry Embed'}</span>
                           </button>
                         )}
                       </div>
@@ -310,10 +349,10 @@ function VideoPlayerInner({
                       setIsPlayingEmbed(true);
                       setIframeLoaded(false);
                     }}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FFCC2A] text-[#152430] font-extrabold text-sm cursor-pointer"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#FFCC2A] text-[#152430] font-extrabold text-sm cursor-pointer"
                   >
                     <Play className="w-4 h-4 fill-current" />
-                    <span>تشغيل المشغل المدمج</span>
+                    <span>{isAr ? 'تشغيل المشغل المدمج' : 'Launch Embedded Player'}</span>
                   </button>
                 )}
               </div>
@@ -332,11 +371,17 @@ function VideoPlayerInner({
                         setIsPlayingEmbed((p) => !p);
                         setIframeLoaded(false);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer"
                     >
                       <Play className="w-3.5 h-3.5" />
                       <span>
-                        {isPlayingEmbed && !forceFallback ? 'عرض الصورة المصغرة' : 'تشغيل المدمج'}
+                        {isPlayingEmbed && !forceFallback
+                          ? isAr
+                            ? 'عرض الصورة المصغرة'
+                            : 'Show Thumbnail'
+                          : isAr
+                          ? 'تشغيل المدمج'
+                          : 'Play Embed'}
                       </span>
                     </button>
 
@@ -348,19 +393,27 @@ function VideoPlayerInner({
                         setIframeLoaded(false);
                         setReloadNonce((n) => n + 1);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
-                      <span>إعادة تحميل المشغل</span>
+                      <span>{isAr ? 'إعادة تحميل المشغل' : 'Reload Player'}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setForceFallback((v) => !v)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white/80 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white/80 cursor-pointer"
                     >
                       <AlertTriangle className="w-3.5 h-3.5 text-[#FFCC2A]" />
-                      <span>{forceFallback ? 'العودة للمشغل' : 'تعذر التشغيل؟ خيار بديل'}</span>
+                      <span>
+                        {forceFallback
+                          ? isAr
+                            ? 'العودة للمشغل'
+                            : 'Back to Player'
+                          : isAr
+                          ? 'تعذر التشغيل؟ خيار بديل'
+                          : 'Playback issue? Fallback'}
+                      </span>
                     </button>
                   </>
                 )}
@@ -373,14 +426,17 @@ function VideoPlayerInner({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6BE4E7] hover:underline"
                 >
-                  <span>الرابط الأصلي الموثق</span>
+                  <span>{isAr ? 'الرابط الأصلي الموثق' : 'Verified Source URL'}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               )}
             </div>
 
             {item.description && (
-              <p className="text-sm sm:text-base text-white/90 leading-relaxed bg-white/5 border border-white/10 rounded-xl p-4">
+              <p
+                dir="rtl"
+                className="text-sm sm:text-base text-white/90 leading-relaxed bg-white/5 border border-white/10 rounded-xl p-4"
+              >
                 {item.description}
               </p>
             )}
@@ -389,46 +445,48 @@ function VideoPlayerInner({
               <div className="rounded-xl bg-white/5 border border-white/10 p-3">
                 <div className="flex items-center gap-1.5 text-[11px] text-white/60 mb-1">
                   <Eye className="w-3.5 h-3.5 text-[#6BE4E7]" />
-                  <span>المشاهدات (Views)</span>
+                  <span>{isAr ? 'المشاهدات (Views)' : 'Views'}</span>
                 </div>
                 <div dir="ltr" className="font-mono-num text-base font-extrabold text-white">
-                  {item.viewsDisplay ?? 'غير مسجل'}
+                  {item.viewsDisplay ?? (isAr ? 'غير مسجل' : 'Not recorded')}
                 </div>
               </div>
 
               <div className="rounded-xl bg-white/5 border border-white/10 p-3">
                 <div className="flex items-center gap-1.5 text-[11px] text-white/60 mb-1">
                   <Target className="w-3.5 h-3.5 text-[#FFCC2A]" />
-                  <span>الوصول (Reach)</span>
+                  <span>{isAr ? 'الوصول (Reach)' : 'Reach'}</span>
                 </div>
                 <div dir="ltr" className="font-mono-num text-base font-extrabold text-white">
-                  {item.reachDisplay ?? 'غير مسجل'}
+                  {item.reachDisplay ?? (isAr ? 'غير مسجل' : 'Not recorded')}
                 </div>
               </div>
 
               <div className="rounded-xl bg-white/5 border border-white/10 p-3">
                 <div className="flex items-center gap-1.5 text-[11px] text-white/60 mb-1">
                   <Heart className="w-3.5 h-3.5 text-[#F58633]" />
-                  <span>التفاعلات (React)</span>
+                  <span>{isAr ? 'التفاعلات (React)' : 'Reactions'}</span>
                 </div>
                 <div dir="ltr" className="font-mono-num text-base font-extrabold text-white">
-                  {item.reactionsDisplay ?? 'غير مسجل'}
+                  {item.reactionsDisplay ?? (isAr ? 'غير مسجل' : 'Not recorded')}
                 </div>
               </div>
 
               <div className="rounded-xl bg-white/5 border border-white/10 p-3">
                 <div className="flex items-center gap-1.5 text-[11px] text-white/60 mb-1">
                   <Share2 className="w-3.5 h-3.5 text-white/80" />
-                  <span>المشاركات (Shares)</span>
+                  <span>{isAr ? 'المشاركات (Shares)' : 'Shares'}</span>
                 </div>
                 <div dir="ltr" className="font-mono-num text-base font-extrabold text-white">
-                  {item.sharesDisplay ?? 'غير مسجل'}
+                  {item.sharesDisplay ?? (isAr ? 'غير مسجل' : 'Not recorded')}
                 </div>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/55">
-              <span>التوثيق المصدري: {item.sourceFileLabel}</span>
+              <span>
+                {isAr ? 'التوثيق المصدري:' : 'Source Record:'} {item.sourceFileLabel}
+              </span>
               {item.alternateExcelUrl && (
                 <a
                   href={item.alternateExcelUrl}
@@ -436,7 +494,7 @@ function VideoPlayerInner({
                   rel="noopener noreferrer"
                   className="text-[#FFCC2A] hover:underline inline-flex items-center gap-1"
                 >
-                  <span>رابط النسخة المحدثة بالإكسل</span>
+                  <span>{isAr ? 'رابط النسخة المحدثة بالإكسل' : 'Updated Excel Link'}</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               )}

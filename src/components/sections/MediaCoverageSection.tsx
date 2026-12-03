@@ -4,12 +4,15 @@ import { useState } from 'react';
 import { X, Newspaper, Eye } from 'lucide-react';
 import { MEDIA_COVERAGE_ITEMS, type MediaCoverageItem } from '@/data/media-coverage';
 import { MediaCoverageCard } from '@/components/MediaCoverageCard';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface MediaCoverageSectionProps {
   mode: 'website' | 'presentation';
 }
 
 export function MediaCoverageSection({ mode }: MediaCoverageSectionProps) {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const [activeShot, setActiveShot] = useState<MediaCoverageItem | null>(null);
   const isPres = mode === 'presentation';
 
@@ -25,29 +28,29 @@ export function MediaCoverageSection({ mode }: MediaCoverageSectionProps) {
           <div>
             <div
               className={`inline-flex items-center gap-2 text-xs font-extrabold px-3.5 py-1.5 rounded-full mb-3 ${
-                isPres
-                  ? 'bg-[#FFCC2A] text-[#152430]'
-                  : 'bg-[#4580A8]/15 text-[#244F6E]'
+                isPres ? 'bg-[#FFCC2A] text-[#152430]' : 'bg-[#4580A8]/15 text-[#244F6E]'
               }`}
             >
               <Newspaper className="w-3.5 h-3.5" />
-              <span>القسم 08 · الصفحات ٥٩–٦٦ من العرض الأصلي</span>
+              <span>
+                {isAr
+                  ? 'القسم 08 · الصفحات ٥٩–٦٦ من العرض الأصلي'
+                  : 'Section 08 · Original PDF Pages 59–66'}
+              </span>
             </div>
             <h2
               className={`text-3xl sm:text-5xl font-black ${
                 isPres ? 'text-white' : 'text-[#152430]'
               }`}
             >
-              &quot;قالو عن تبسم&quot; — التغطية الإعلامية
+              {isAr ? '"قالو عن تبسم" — التغطية الإعلامية' : 'Media Coverage — "What They Said About TABSOM"'}
             </h2>
           </div>
 
-          <p
-            className={`text-sm max-w-md ${
-              isPres ? 'text-white/80' : 'text-[#486073]'
-            }`}
-          >
-            التغطيات الصحفية والتلفزيونية الموثقة لنجاح حلقات تبسم عبر كبرى القنوات والمنصات العربية والدولية.
+          <p className={`text-sm max-w-md ${isPres ? 'text-white/80' : 'text-[#486073]'}`}>
+            {isAr
+              ? 'التغطيات الصحفية والتلفزيونية الموثقة لنجاح حلقات تبسم عبر كبرى القنوات والمنصات العربية والدولية.'
+              : 'Documented TV, press, and social features highlighting TABSOM episodes across leading Arab and international outlets.'}
           </p>
         </div>
 
@@ -72,20 +75,22 @@ export function MediaCoverageSection({ mode }: MediaCoverageSectionProps) {
       {/* Screenshot Inspection Lightbox */}
       {activeShot && (
         <div
-          className="fixed inset-0 z-50 bg-[#0D1A25]/90 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0D1A25]/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) setActiveShot(null);
           }}
           role="dialog"
           aria-modal="true"
-          aria-label={activeShot.outletAr}
+          aria-label={isAr ? activeShot.outletAr : activeShot.outletEn}
         >
           <div className="bg-white rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl border border-[#4580A8]/20">
             <div className="px-5 py-4 bg-[#244F6E] text-white flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-lg font-black">{activeShot.outletAr}</h3>
+                <h3 className="text-lg font-black">
+                  {isAr ? activeShot.outletAr : activeShot.outletEn}
+                </h3>
                 <p dir="ltr" className="font-latin text-xs text-[#FFCC2A]">
-                  {activeShot.outletEn} · PDF Page {activeShot.pdfPage}
+                  {isAr ? activeShot.outletEn : activeShot.outletAr} · PDF Page {activeShot.pdfPage}
                 </p>
               </div>
               <div className="flex items-center gap-3">
@@ -102,24 +107,24 @@ export function MediaCoverageSection({ mode }: MediaCoverageSectionProps) {
                   type="button"
                   onClick={() => setActiveShot(null)}
                   className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-                  aria-label="إغلاق"
+                  aria-label={isAr ? 'إغلاق' : 'Close'}
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            <div className="p-4 sm:p-6 bg-[#132533] flex justify-center max-h-[75vh] overflow-auto">
+            <div className="p-4 sm:p-6 bg-[#132533] flex justify-center max-h-[75dvh] overflow-auto">
               <img
                 src={activeShot.screenshotUrl}
-                alt={activeShot.outletAr}
-                className="max-h-[65vh] w-auto object-contain rounded-xl shadow-xl"
+                alt={isAr ? activeShot.outletAr : activeShot.outletEn}
+                className="max-h-[65dvh] w-auto object-contain rounded-xl shadow-xl"
               />
             </div>
 
-            {activeShot.engagementNoteAr && (
+            {(isAr ? activeShot.engagementNoteAr : activeShot.engagementNoteEn) && (
               <div className="px-5 py-3.5 bg-[#FAF8F4] text-sm font-bold text-[#152430] border-t border-[#4580A8]/15">
-                {activeShot.engagementNoteAr}
+                {isAr ? activeShot.engagementNoteAr : activeShot.engagementNoteEn}
               </div>
             )}
           </div>

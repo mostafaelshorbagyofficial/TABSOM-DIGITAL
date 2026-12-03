@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useCallback } from 'react';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface FullscreenControllerProps {
   mode: 'website' | 'presentation';
@@ -19,6 +20,8 @@ export function FullscreenController({
   onToggleFullscreen,
   onExitPresentation,
 }: FullscreenControllerProps) {
+  const { isRtl } = useLanguage();
+
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (isModalOpen) return;
@@ -29,19 +32,14 @@ export function FullscreenController({
         return;
       }
 
-      // Note: In RTL Arabic UI, ArrowRight goes to previous slide (chronologically right/start)
-      // and ArrowLeft goes to next slide (left/forward), OR standard presentation ArrowRight=Next / ArrowLeft=Prev.
-      // Wait: the prompt states "Keyboard ArrowLeft / ArrowRight support" and "Spacebar navigation where appropriate".
-      // Let's make ArrowLeft -> Next (natural RTL forward) or wait: users on Windows/Keyboards also expect ArrowRight=Next in English decks.
-      // Even better: in RTL (`dir="rtl"`), ArrowLeft points forward in reading flow, while Spacebar ALWAYS advances Next.
-      // Wait: let's check what most Arabic RTL + presentation users expect:
-      // In presentation mode: ArrowLeft = Next, ArrowRight = Prev (matches our RTL Prev=ChevronRight / Next=ChevronLeft buttons!).
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        onNextSlide();
+        if (isRtl) onNextSlide();
+        else onPrevSlide();
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        onPrevSlide();
+        if (isRtl) onPrevSlide();
+        else onNextSlide();
       } else if (e.key === ' ' && mode === 'presentation') {
         e.preventDefault();
         onNextSlide();
@@ -54,7 +52,7 @@ export function FullscreenController({
         onExitPresentation();
       }
     },
-    [isModalOpen, mode, onNextSlide, onPrevSlide, onToggleFullscreen, onExitPresentation]
+    [isModalOpen, isRtl, mode, onNextSlide, onPrevSlide, onToggleFullscreen, onExitPresentation]
   );
 
   useEffect(() => {

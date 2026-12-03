@@ -3,12 +3,15 @@
 import { motion } from 'framer-motion';
 import { Mail, Phone, Globe, Share2, ExternalLink } from 'lucide-react';
 import { PROGRAMME_DATA } from '@/data/programme';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface ClosingSectionProps {
   mode: 'website' | 'presentation';
 }
 
 export function ClosingSection({ mode }: ClosingSectionProps) {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const isPres = mode === 'presentation';
   const { brand, closing } = PROGRAMME_DATA;
 
@@ -18,7 +21,6 @@ export function ClosingSection({ mode }: ClosingSectionProps) {
         isPres ? 'p-5 sm:p-10 lg:p-14' : 'py-14 sm:py-24'
       }`}
     >
-      {/* Yellow border box motif from Page 67 */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -28,8 +30,12 @@ export function ClosingSection({ mode }: ClosingSectionProps) {
         >
           {/* Top THANKS FOR WATCHING + Dual Brand Logos */}
           <div className="flex flex-col md:flex-row items-center justify-between gap-6 border-b border-white/15 pb-8">
-            <div className="text-center md:text-right space-y-2">
-              <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
+            <div className={`text-center ${isAr ? 'md:text-right' : 'md:text-left'} space-y-2`}>
+              <div
+                className={`flex items-center justify-center ${
+                  isAr ? 'md:justify-start' : 'md:justify-start'
+                } gap-2 mb-2`}
+              >
                 <span className="w-3 h-3 rounded-full bg-[#FFCC2A]" />
                 <span className="w-3 h-3 rounded-full bg-[#FFCC2A]" />
                 <span className="w-3 h-3 rounded-full bg-[#FFCC2A]" />
@@ -38,14 +44,20 @@ export function ClosingSection({ mode }: ClosingSectionProps) {
                 THANKS <span className="text-[#FFCC2A]">FOR WATCHING</span>
               </h2>
               <p className="text-base sm:text-lg font-bold text-white/90">
-                {closing.headingAr} · برنامج تبسم — <span dir="ltr" className="font-latin">ProMedia</span>
+                {isAr ? (
+                  <>
+                    {closing.headingAr} · برنامج تبسم — <span dir="ltr" className="font-latin">ProMedia</span>
+                  </>
+                ) : (
+                  'TABSOM Programme Presentation · Produced by ProMedia'
+                )}
               </p>
             </div>
 
             <div className="flex items-center gap-4 bg-white rounded-2xl px-5 py-3.5 shadow-xl">
               <img
                 src={brand.pillLogoUrl}
-                alt="شعار تبسم"
+                alt="TABSOM | تبسم"
                 className="h-10 w-auto object-contain"
               />
               <span className="h-8 w-px bg-[#4580A8]/20" />
@@ -57,10 +69,12 @@ export function ClosingSection({ mode }: ClosingSectionProps) {
             </div>
           </div>
 
-          {/* Contact & Social Media Grid (Preserved verbatim from PDF Page 58) */}
+          {/* Contact & Social Media Grid */}
           <div className="space-y-4">
             <div className="text-xs font-extrabold text-[#FFCC2A]">
-              بيانات التواصل والقنوات الرسمية الموثقة في العرض (صفحة ٥٨)
+              {isAr
+                ? 'بيانات التواصل والقنوات الرسمية الموثقة في العرض (صفحة ٥٨)'
+                : 'Official Contact & Social Channels (Documented on PDF Page 58)'}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -85,7 +99,9 @@ export function ClosingSection({ mode }: ClosingSectionProps) {
                       )}
                     </span>
                     <div className="min-w-0">
-                      <div className="text-[11px] font-bold text-[#FFCC2A]">{c.labelAr}</div>
+                      <div className="text-[11px] font-bold text-[#FFCC2A]">
+                        {isAr ? c.labelAr : c.platform}
+                      </div>
                       <div
                         dir="ltr"
                         className="font-latin text-xs sm:text-sm font-semibold text-white truncate"
@@ -103,7 +119,15 @@ export function ClosingSection({ mode }: ClosingSectionProps) {
           {/* Bottom Provenance */}
           <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 text-xs text-white/70">
             <span>
-              التوثيق الكامل من المرجع الأصلي (<span dir="ltr" className="font-latin">تبسم 100....pdf</span>) وملف الإكسل المحدث (<span dir="ltr" className="font-latin">150</span> فيديو)
+              {isAr ? (
+                <>
+                  التوثيق الكامل من المرجع الأصلي (
+                  <span dir="ltr" className="font-latin">تبسم 100....pdf</span>) وملف الإكسل المحدث (
+                  <span dir="ltr" className="font-latin">150</span> فيديو)
+                </>
+              ) : (
+                'Complete source preservation from the original PDF presentation (67 slides) & updated Excel dataset (150 videos)'
+              )}
             </span>
             <span dir="ltr" className="font-latin font-bold text-[#FFCC2A]">
               {brand.pdfWebsite} · {brand.promediaWebsite}

@@ -12,6 +12,7 @@ import {
   CartesianGrid,
 } from 'recharts';
 import { EXCEL_VIDEOS, EXCEL_SUMMARY, type VideoRecord, type VideoCategory } from '@/data/videos';
+import { useLanguage } from '@/context/LanguageContext';
 import { SearchBar } from './SearchBar';
 import { FilterControls, type FormatFilter, type SortMode } from './FilterControls';
 import { VideoCard } from './VideoCard';
@@ -22,6 +23,9 @@ interface RankingTableProps {
 }
 
 export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
+  const { lang, isRtl } = useLanguage();
+  const isAr = lang === 'ar';
+
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<VideoCategory | 'all'>('all');
   const [format, setFormat] = useState<FormatFilter>('all');
@@ -68,7 +72,7 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
     []
   );
 
-  // Presentation Mode: Top 10 Ranked Spotlight Table in clean 16:9 composition
+  // Presentation Mode
   if (mode === 'presentation') {
     const topEight = EXCEL_VIDEOS.slice(0, 8);
     return (
@@ -77,19 +81,26 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#152430] bg-[#FFCC2A] px-3 py-1 rounded-full mb-2">
               <Trophy className="w-3.5 h-3.5" />
-              <span>القسم 05 · ترتيب الحلقات من الأعلى مشاهدة ({EXCEL_VIDEOS.length} فيديو)</span>
+              <span>
+                {isAr
+                  ? `القسم 05 · ترتيب الحلقات من الأعلى مشاهدة (${EXCEL_VIDEOS.length} فيديو)`
+                  : `Section 05 · Video Ranking (${EXCEL_VIDEOS.length} Excel Records)`}
+              </span>
             </span>
             <h2 className="text-2xl sm:text-3xl font-black text-[#152430]">
-              تصنيف المشاهدات الموثق ({EXCEL_SUMMARY?.viewsDisplay})
+              {isAr
+                ? `تصنيف المشاهدات الموثق (${EXCEL_SUMMARY?.viewsDisplay})`
+                : `Verified Views Ranking (${EXCEL_SUMMARY?.viewsDisplay})`}
             </h2>
           </div>
           <span className="text-xs font-semibold text-[#486073]">
-            أعلى 8 فيديوهات في ملف الإكسل — اضغط للتشغيل
+            {isAr
+              ? 'أعلى 8 فيديوهات في ملف الإكسل — اضغط للتشغيل'
+              : 'Top 8 Excel Records — Click any row to watch'}
           </span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          {/* Left: Top 8 List */}
           <div className="lg:col-span-7 bg-white rounded-2xl border border-[#4580A8]/15 overflow-hidden shadow-sm">
             <div className="divide-y divide-[#4580A8]/10">
               {topEight.map((v) => (
@@ -97,7 +108,9 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
                   key={v.id}
                   type="button"
                   onClick={() => onPlayVideo(v, EXCEL_VIDEOS)}
-                  className="w-full px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[#EBF2F7]/65 transition-colors text-right cursor-pointer"
+                  className={`w-full px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[#EBF2F7]/65 transition-colors ${
+                    isRtl ? 'text-right' : 'text-left'
+                  } cursor-pointer`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
@@ -117,7 +130,9 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
                         className="w-12 h-8 rounded-md object-cover shrink-0 border border-[#4580A8]/15"
                       />
                     )}
-                    <span className="text-sm font-bold text-[#152430] truncate">{v.title}</span>
+                    <span dir="rtl" className="text-sm font-bold text-[#152430] truncate">
+                      {v.title}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2.5 shrink-0">
                     <span
@@ -133,14 +148,17 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
             </div>
           </div>
 
-          {/* Right: Top 10 Chart */}
           <div className="lg:col-span-5 bg-white rounded-2xl border border-[#4580A8]/15 p-4 flex flex-col justify-between shadow-sm">
             <div>
               <h3 className="text-sm font-black text-[#244F6E] mb-1">
-                توزيع مشاهدات المراكز العشرة الأولى (بالمليون)
+                {isAr
+                  ? 'توزيع مشاهدات المراكز العشرة الأولى (بالمليون)'
+                  : 'Top 10 Ranked Videos — Views Distribution (Millions)'}
               </h3>
               <p className="text-[11px] text-[#486073] mb-3">
-                المصدر: فيديوهات تبسم مرتبة حسب المشاهدات.xlsx
+                {isAr
+                  ? 'المصدر: فيديوهات تبسم مرتبة حسب المشاهدات.xlsx'
+                  : 'Source: Ranked Excel Spreadsheet (150 Records)'}
               </p>
             </div>
             <div className="h-60 w-full" dir="ltr">
@@ -150,8 +168,8 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
                   <XAxis type="number" tick={{ fontSize: 10, fill: '#486073' }} unit="M" />
                   <YAxis type="category" dataKey="rank" tick={{ fontSize: 11, fill: '#152430' }} width={34} />
                   <Tooltip
-                    formatter={(val: number) => [`${val}M Views`, 'المشاهدات']}
-                    labelFormatter={(lbl) => `المركز ${lbl}`}
+                    formatter={(val: number) => [`${val}M Views`, isAr ? 'المشاهدات' : 'Views']}
+                    labelFormatter={(lbl) => `${isAr ? 'المركز' : 'Rank'} ${lbl}`}
                   />
                   <Bar dataKey="viewsM" fill="#4580A8" radius={[0, 6, 6, 0]} />
                 </BarChart>
@@ -175,26 +193,47 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#244F6E] bg-[#4580A8]/12 px-3.5 py-1.5 rounded-full mb-3">
             <Trophy className="w-3.5 h-3.5 text-[#F58633]" />
-            <span>القسم 05 · الترتيب الكامل من ملف الإكسل المحدث</span>
+            <span>
+              {isAr
+                ? 'القسم 05 · الترتيب الكامل من ملف الإكسل المحدث'
+                : 'Section 05 · Complete Updated Excel Ranking'}
+            </span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-black text-[#152430] mb-3">
-            ترتيب الفيديوهات من الأعلى مشاهدة
+            {isAr ? 'ترتيب الفيديوهات من الأعلى مشاهدة' : 'Video Ranking by Recorded Views'}
           </h2>
           <p className="text-base text-[#486073] leading-relaxed">
-            استعراض كامل لجميع السجلات الـ{' '}
-            <span className="font-bold text-[#152430]">{EXCEL_VIDEOS.length}</span> كما وردت في
-            ملف الإكسل دون حذف أي سجل مكرر أو ناقص، بإجمالي موثق{' '}
-            <span dir="ltr" className="font-mono-num font-extrabold text-[#244F6E]">
-              {EXCEL_SUMMARY?.viewsDisplay}
-            </span>{' '}
-            مشاهدة.
+            {isAr ? (
+              <>
+                استعراض كامل لجميع السجلات الـ{' '}
+                <span className="font-bold text-[#152430]">{EXCEL_VIDEOS.length}</span> كما وردت في
+                ملف الإكسل دون حذف أي سجل مكرر أو ناقص، بإجمالي موثق{' '}
+                <span dir="ltr" className="font-mono-num font-extrabold text-[#244F6E]">
+                  {EXCEL_SUMMARY?.viewsDisplay}
+                </span>{' '}
+                مشاهدة.
+              </>
+            ) : (
+              <>
+                Complete documentation of all{' '}
+                <span className="font-bold text-[#152430]">{EXCEL_VIDEOS.length}</span> records
+                exactly as ordered in the Excel spreadsheet, preserving duplicate titles and
+                recording{' '}
+                <span dir="ltr" className="font-mono-num font-extrabold text-[#244F6E]">
+                  {EXCEL_SUMMARY?.viewsDisplay}
+                </span>{' '}
+                total views.
+              </>
+            )}
           </p>
         </div>
 
         {/* Summary pill */}
         <div className="bg-white rounded-2xl border border-[#4580A8]/20 px-5 py-3.5 shadow-sm flex items-center gap-5 shrink-0">
           <div>
-            <div className="text-[11px] font-bold text-[#486073]">عدد السجلات</div>
+            <div className="text-[11px] font-bold text-[#486073]">
+              {isAr ? 'عدد السجلات' : 'Total Records'}
+            </div>
             <div dir="ltr" className="font-mono-num text-2xl font-black text-[#244F6E]">
               {EXCEL_VIDEOS.length}
             </div>
@@ -202,7 +241,7 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
           <div className="h-9 w-px bg-[#4580A8]/15" />
           <div>
             <div className="text-[11px] font-bold text-[#486073]">
-              {EXCEL_SUMMARY?.label ?? 'اجمالي المشاهدات'}
+              {isAr ? EXCEL_SUMMARY?.label ?? 'اجمالي المشاهدات' : 'Excel Recorded Total'}
             </div>
             <div dir="ltr" className="font-mono-num text-2xl font-black text-[#F58633]">
               {EXCEL_SUMMARY?.viewsDisplay}
@@ -217,7 +256,11 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
           <SearchBar
             value={query}
             onChange={setQuery}
-            placeholder="ابحث باسم الحلقة، رقم الترتيب، أو المشاهدات..."
+            placeholder={
+              isAr
+                ? 'ابحث باسم الحلقة، رقم الترتيب، أو المشاهدات...'
+                : 'Search by title, rank #, or view count...'
+            }
             resultsCount={filteredAndSorted.length}
             totalCount={EXCEL_VIDEOS.length}
           />
@@ -235,10 +278,12 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
         />
       </div>
 
-      {/* Content View: Table or Grid */}
+      {/* Content View */}
       {filteredAndSorted.length === 0 ? (
         <div className="bg-white rounded-2xl border border-[#4580A8]/15 p-10 text-center">
-          <p className="text-base font-bold text-[#152430]">لا توجد نتائج مطابقة للتصفية الحالية</p>
+          <p className="text-base font-bold text-[#152430]">
+            {isAr ? 'لا توجد نتائج مطابقة للتصفية الحالية' : 'No videos match your current filter'}
+          </p>
           <button
             type="button"
             onClick={() => {
@@ -246,9 +291,9 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
               setCategory('all');
               setFormat('all');
             }}
-            className="mt-3 px-4 py-2 rounded-xl bg-[#4580A8] text-white text-xs font-bold cursor-pointer"
+            className="mt-3 min-h-[44px] px-4 py-2 rounded-xl bg-[#4580A8] text-white text-xs font-bold cursor-pointer"
           >
-            إعادة ضبط البحث والتصفية
+            {isAr ? 'إعادة ضبط البحث والتصفية' : 'Reset Search & Filters'}
           </button>
         </div>
       ) : viewMode === 'grid' ? (
@@ -263,7 +308,7 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
         </div>
       ) : (
         <>
-          {/* Mobile-First Ranking List (<768px): Zero horizontal table scrolling on iPhone */}
+          {/* Mobile Ranking List (<768px) */}
           <div className="md:hidden space-y-3">
             {visibleRows.map((v) => (
               <article
@@ -274,7 +319,7 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
                   type="button"
                   onClick={() => onPlayVideo(v, filteredAndSorted)}
                   className="relative w-24 shrink-0 aspect-[16/10] rounded-xl overflow-hidden bg-[#1C3548] border border-[#4580A8]/15 cursor-pointer"
-                  aria-label={`تشغيل ${v.title}`}
+                  aria-label={`${isAr ? 'تشغيل' : 'Play'} ${v.title}`}
                 >
                   {v.thumbnail ? (
                     <img
@@ -304,7 +349,10 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
                   <button
                     type="button"
                     onClick={() => onPlayVideo(v, filteredAndSorted)}
-                    className="text-right font-extrabold text-sm text-[#152430] line-clamp-2 leading-snug cursor-pointer"
+                    dir="rtl"
+                    className={`${
+                      isRtl ? 'text-right' : 'text-left'
+                    } font-extrabold text-sm text-[#152430] line-clamp-2 leading-snug cursor-pointer`}
                   >
                     {v.title}
                   </button>
@@ -330,7 +378,7 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
                     type="button"
                     onClick={() => onPlayVideo(v, filteredAndSorted)}
                     className="min-w-[44px] min-h-[44px] rounded-xl bg-[#4580A8] hover:bg-[#244F6E] text-white flex items-center justify-center cursor-pointer"
-                    aria-label={`تشغيل ${v.title}`}
+                    aria-label={`${isAr ? 'تشغيل' : 'Play'} ${v.title}`}
                   >
                     <Play className="w-4 h-4 fill-current" />
                   </button>
@@ -339,7 +387,7 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="min-w-[44px] min-h-[36px] rounded-lg border border-[#4580A8]/20 text-[#486073] flex items-center justify-center"
-                    aria-label="فتح الرابط الأصلي"
+                    aria-label={isAr ? 'فتح الرابط الأصلي' : 'Open original source'}
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
@@ -348,26 +396,23 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
             ))}
           </div>
 
-          {/* Tablet (iPad 768px+) & Desktop Ranking Table */}
+          {/* Tablet & Desktop Table */}
           <div className="hidden md:block bg-white rounded-2xl border border-[#4580A8]/15 shadow-[0_6px_24px_rgba(21,36,48,0.04)] overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-right border-collapse">
+              <table className={`w-full ${isRtl ? 'text-right' : 'text-left'} border-collapse`}>
                 <thead>
                   <tr className="bg-[#244F6E] text-white text-xs font-bold">
-                    <th className="py-3.5 px-4 w-16">الترتيب</th>
-                    <th className="py-3.5 px-4 w-28">المعاينة</th>
-                    <th className="py-3.5 px-4">اسم الحلقة (الأصلي)</th>
-                    <th className="py-3.5 px-4 w-32">المشاهدات</th>
-                    <th className="py-3.5 px-4 w-28">النوع</th>
-                    <th className="py-3.5 px-4 w-44 text-center">التشغيل والرابط</th>
+                    <th className="py-3.5 px-4 w-16">{isAr ? 'الترتيب' : 'Rank'}</th>
+                    <th className="py-3.5 px-4 w-28">{isAr ? 'المعاينة' : 'Preview'}</th>
+                    <th className="py-3.5 px-4">{isAr ? 'اسم الحلقة (الأصلي)' : 'Episode Title (Original)'}</th>
+                    <th className="py-3.5 px-4 w-32">{isAr ? 'المشاهدات' : 'Views'}</th>
+                    <th className="py-3.5 px-4 w-28">{isAr ? 'النوع' : 'Format'}</th>
+                    <th className="py-3.5 px-4 w-44 text-center">{isAr ? 'التشغيل والرابط' : 'Watch & Source'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#4580A8]/10 text-sm">
                   {visibleRows.map((v) => (
-                    <tr
-                      key={v.id}
-                      className="hover:bg-[#EBF2F7]/50 transition-colors group"
-                    >
+                    <tr key={v.id} className="hover:bg-[#EBF2F7]/50 transition-colors group">
                       <td className="py-3 px-4">
                         <span
                           dir="ltr"
@@ -387,7 +432,7 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
                           type="button"
                           onClick={() => onPlayVideo(v, filteredAndSorted)}
                           className="relative w-24 aspect-[16/10] rounded-lg overflow-hidden bg-[#1C3548] border border-[#4580A8]/15 block cursor-pointer"
-                          aria-label={`تشغيل ${v.title}`}
+                          aria-label={`${isAr ? 'تشغيل' : 'Play'} ${v.title}`}
                         >
                           {v.thumbnail ? (
                             <img
@@ -410,20 +455,23 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
                         <button
                           type="button"
                           onClick={() => onPlayVideo(v, filteredAndSorted)}
-                          className="text-right font-extrabold text-[#152430] hover:text-[#4580A8] transition-colors cursor-pointer"
+                          dir="rtl"
+                          className={`${
+                            isRtl ? 'text-right' : 'text-left'
+                          } font-extrabold text-[#152430] hover:text-[#4580A8] transition-colors cursor-pointer`}
                         >
                           {v.title}
                         </button>
                         <div className="flex flex-wrap items-center gap-2 mt-1">
                           {v.episodeNumber !== null && (
                             <span className="text-[10px] font-bold text-[#4580A8] bg-[#4580A8]/10 px-2 py-0.5 rounded">
-                              الهدية #{v.episodeNumber}
+                              {isAr ? `الهدية #${v.episodeNumber}` : `Al-Hadeya #${v.episodeNumber}`}
                             </span>
                           )}
                           {v.hasDuplicateTitle && (
                             <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#486073] bg-[#F2F5F8] px-2 py-0.5 rounded">
                               <CopyCheck className="w-2.5 h-2.5" />
-                              سجل مستقل بعنوان مكرر
+                              {isAr ? 'سجل مستقل بعنوان مكرر' : 'Distinct record · shared title'}
                             </span>
                           )}
                         </div>
@@ -457,14 +505,22 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
                             className="inline-flex items-center gap-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-[#4580A8] hover:bg-[#244F6E] text-white text-xs font-bold transition-colors cursor-pointer"
                           >
                             <Play className="w-3 h-3 fill-current" />
-                            <span>{v.embeddable ? 'تشغيل' : 'معاينة'}</span>
+                            <span>
+                              {v.embeddable
+                                ? isAr
+                                  ? 'تشغيل'
+                                  : 'Watch'
+                                : isAr
+                                ? 'معاينة'
+                                : 'Details'}
+                            </span>
                           </button>
                           <a
                             href={v.sourceUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg border border-[#4580A8]/20 text-[#486073] hover:text-[#152430] hover:bg-[#F2F5F8]"
-                            title="فتح الرابط الأصلي على فيسبوك"
+                            title={isAr ? 'فتح الرابط الأصلي على فيسبوك' : 'Open original Facebook link'}
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                           </a>
@@ -479,17 +535,21 @@ export function RankingTable({ mode, onPlayVideo }: RankingTableProps) {
         </>
       )}
 
-      {/* Show All Toggle for clean initial viewport */}
+      {/* Show All Toggle */}
       {!query && category === 'all' && format === 'all' && filteredAndSorted.length > 25 && (
         <div className="flex justify-center">
           <button
             type="button"
             onClick={() => setShowAllRows((s) => !s)}
-            className="px-6 py-3 rounded-2xl bg-[#244F6E] hover:bg-[#4580A8] text-white font-extrabold text-sm transition-colors shadow-md cursor-pointer"
+            className="min-h-[44px] px-6 py-3 rounded-2xl bg-[#244F6E] hover:bg-[#4580A8] text-white font-extrabold text-sm transition-colors shadow-md cursor-pointer"
           >
             {showAllRows
-              ? 'طي الجدول (عرض أول 25 مركز)'
-              : `عرض جميع السجلات الـ ${filteredAndSorted.length} في التصنيف`}
+              ? isAr
+                ? 'طي الجدول (عرض أول 25 مركز)'
+                : 'Collapse (Show Top 25)'
+              : isAr
+              ? `عرض جميع السجلات الـ ${filteredAndSorted.length} في التصنيف`
+              : `Show All ${filteredAndSorted.length} Ranked Videos`}
           </button>
         </div>
       )}

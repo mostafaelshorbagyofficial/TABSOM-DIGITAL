@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { AnimatedCounter } from './AnimatedCounter';
 import type { KpiMetric } from '@/data/statistics';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface MetricCardProps {
   metric: KpiMetric;
@@ -17,6 +18,8 @@ export function MetricCard({
   darkSurface = false,
   compact = false,
 }: MetricCardProps) {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const hasDecimal = !Number.isInteger(metric.valueNumeric);
 
   const accentBorder =
@@ -89,15 +92,15 @@ export function MetricCard({
       </div>
 
       <div className={`${compact ? 'text-sm' : 'text-sm sm:text-base'} font-bold mb-0.5`}>
-        {metric.labelAr}
+        {isAr ? metric.labelAr : metric.labelEn}
       </div>
       <div
-        dir="ltr"
+        dir={isAr ? 'ltr' : 'rtl'}
         className={`font-latin text-[11px] font-medium ${
           darkSurface ? 'text-white/75' : 'text-[#486073]'
         }`}
       >
-        {metric.labelEn}
+        {isAr ? metric.labelEn : metric.labelAr}
       </div>
 
       {!compact && (
@@ -106,7 +109,7 @@ export function MetricCard({
             darkSurface ? 'border-white/10 text-white/60' : 'border-[#4580A8]/10 text-[#486073]'
           }`}
         >
-          المصدر: {metric.sourceDetail}
+          {isAr ? 'المصدر:' : 'Source:'} {metric.sourceDetail}
         </div>
       )}
     </motion.div>

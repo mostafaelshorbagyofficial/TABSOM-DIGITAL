@@ -3,12 +3,15 @@
 import { FileSpreadsheet, FileText, Info } from 'lucide-react';
 import { PDF_IMPACT_KPIS, EXCEL_DOCUMENTED_KPIS } from '@/data/statistics';
 import { MetricCard } from '@/components/MetricCard';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface ImpactSectionProps {
   mode: 'website' | 'presentation';
 }
 
 export function ImpactSection({ mode }: ImpactSectionProps) {
+  const { lang } = useLanguage();
+  const isAr = lang === 'ar';
   const isPres = mode === 'presentation';
 
   return (
@@ -27,15 +30,26 @@ export function ImpactSection({ mode }: ImpactSectionProps) {
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#152430] bg-[#FFCC2A] px-3.5 py-1 rounded-full mb-2">
               <FileText className="w-3.5 h-3.5" />
-              <span>القسم 04 · مؤشرات الأداء والتأثير الموثقة</span>
+              <span>
+                {isAr
+                  ? 'القسم 04 · مؤشرات الأداء والتأثير الموثقة'
+                  : 'Section 04 · Documented Programme Impact KPIs'}
+              </span>
             </div>
             <h2 className={`${isPres ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'} font-black text-white`}>
-              أثر البرنامج بالأرقام الرسمية
+              {isAr ? 'أثر البرنامج بالأرقام الرسمية' : 'Programme Impact by the Numbers'}
             </h2>
           </div>
 
           <p className="text-xs sm:text-sm text-white/85 max-w-md leading-relaxed">
-            التزاماً بالمنهجية التوثيقية: تُعرض أرقام العرض المرجعي (<span dir="ltr" className="font-latin">PDF</span>) وأرقام ملف الإكسل المحدث بشكل منفصل تماماً مع ذكر مصدر كل رقم.
+            {isAr ? (
+              <>
+                التزاماً بالمنهجية التوثيقية: تُعرض أرقام العرض المرجعي (
+                <span dir="ltr" className="font-latin">PDF</span>) وأرقام ملف الإكسل المحدث بشكل منفصل تماماً مع ذكر مصدر كل رقم.
+              </>
+            ) : (
+              'In strict accordance with documentation integrity, official PDF figures and updated Excel spreadsheet figures are presented separately with explicit source attribution.'
+            )}
           </p>
         </div>
 
@@ -43,7 +57,11 @@ export function ImpactSection({ mode }: ImpactSectionProps) {
         <div className="space-y-2.5">
           <div className="flex items-center gap-2 text-xs font-extrabold text-[#FFCC2A]">
             <FileText className="w-4 h-4" />
-            <span>المرجع الأساسي: العرض التقديمي (تبسم 100....pdf · الصفحات ٤–٥)</span>
+            <span>
+              {isAr
+                ? 'المرجع الأساسي: العرض التقديمي (تبسم 100....pdf · الصفحات ٤–٥)'
+                : 'Primary Authority: Original PDF Presentation (Pages 4–5)'}
+            </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {PDF_IMPACT_KPIS.map((metric, idx) => (
@@ -52,16 +70,24 @@ export function ImpactSection({ mode }: ImpactSectionProps) {
           </div>
         </div>
 
-        {/* Secondary Documentation: Updated Excel Metrics (Strictly Separated!) */}
+        {/* Secondary Documentation: Updated Excel Metrics */}
         <div className="space-y-2.5 pt-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-extrabold text-[#FFD7A3]">
               <FileSpreadsheet className="w-4 h-4" />
-              <span>التوثيق الإضافي المحدث: جدول الإكسل (فيديوهات تبسم مرتبة حسب المشاهدات.xlsx)</span>
+              <span>
+                {isAr
+                  ? 'التوثيق الإضافي المحدث: جدول الإكسل (فيديوهات تبسم مرتبة حسب المشاهدات.xlsx)'
+                  : 'Updated Excel Documentation: Ranked Video Spreadsheet (150 Records)'}
+              </span>
             </div>
             <span className="inline-flex items-center gap-1.5 text-[11px] text-white/85 bg-white/10 px-3 py-1 rounded-full">
               <Info className="w-3.5 h-3.5 text-[#6BE4E7]" />
-              <span>لا يتم دمج أرقام الملفين في مجموع واحد حفاظاً على دقة التوثيق</span>
+              <span>
+                {isAr
+                  ? 'لا يتم دمج أرقام الملفين في مجموع واحد حفاظاً على دقة التوثيق'
+                  : 'Metrics from both sources are never merged into an unrelated combined total'}
+              </span>
             </span>
           </div>
 
