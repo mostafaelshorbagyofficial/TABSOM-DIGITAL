@@ -70,4 +70,11 @@ export const SPONSORS: SponsorItem[] = [
     logoUrl: '/assets/sponsors/haleeb-halab.png',
     sourceFile: 'images (2).jpg',
   },
+  {
+    id: 'x-edge',
+    nameAr: 'إكس إيدج (X-EDGE)',
+    nameEn: 'X-EDGE Mobile Innovation',
+    logoUrl: '/assets/sponsors/x-edge.png',
+    sourceFile: 'x-edge.png',
+  },
 ];
